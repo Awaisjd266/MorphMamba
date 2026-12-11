@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it in your research."
+title: "MorphMamba: Morphology-Guided Convolutional and Selective State Space Modeling for Pavement Crack Segmentation"
+type: software
+authors:
+  - family-names: "Awais"
+    given-names: "Muhammad"
+version: 0.1.0
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/Awaisjd266/MorphMamba"
+keywords:
+  - pavement cracks
+  - image segmentation
+  - morphology
+  - selective state space models

@@ -1,0 +1,83 @@
+{
+  "utc": "2026-12-11T21:17:41.709653+00:00",
+  "done": [
+    "Seven-component implementation",
+    "35 tests",
+    "CPU/CUDA full 512 complete-loss backward",
+    "Dataset acquisition/audits",
+    "Three real foreground subset overfit runs",
+    "Local app UI and video smoke",
+    "Lint/type/source security checks"
+  ],
+  "failed": [],
+  "blocked": {
+    "zenodo_upload": "Authentication required in the controllable browser"
+  },
+  "not_started": [
+    "Full-width overfit checks",
+    "150-epoch benchmark runs",
+    "Seeds 123/2026",
+    "Held-out benchmark/cross-domain evaluation",
+    "Official NMS scoring",
+    "Fused acceleration and GFLOPs"
+  ],
+  "datasets": {
+    "CRACK500": {
+      "counts": {
+        "CRACK500/test": 200,
+        "CRACK500/train": 242,
+        "CRACK500/val": 49
+      },
+      "manifest_sha256": "86f37333a4825b21d0275901a46b764e145cd32aa9a90b3cc825fc38f2b20214",
+      "completed_full_benchmark_epochs": 0,
+      "full_benchmark_metrics": null,
+      "completed_reduced_overfit_epochs": 120,
+      "foreground_pixels_per_fixture": [
+        834,
+        1848
+      ],
+      "overfit_passed": true,
+      "training_micro_f1": 0.9975786924939467,
+      "checkpoint": "experiments/CRACK500/smoke_seed42/best.pt"
+    },
+    "DeepCrack537": {
+      "counts": {
+        "DeepCrack537/test": 237,
+        "DeepCrack537/train": 164,
+        "DeepCrack537/val": 29
+      },
+      "manifest_sha256": "a4f0ed13a34cd690c8e5d4b22c4f6a08dd5b28df33c966e9f90cea0ef60d6750",
+      "completed_full_benchmark_epochs": 0,
+      "full_benchmark_metrics": null,
+      "completed_reduced_overfit_epochs": 120,
+      "foreground_pixels_per_fixture": [
+        660,
+        760
+      ],
+      "overfit_passed": true,
+      "training_micro_f1": 0.9655172413793104,
+      "checkpoint": "experiments/DeepCrack537/smoke_seed42/best.pt"
+    },
+    "CFD": {
+      "counts": {
+        "CFD/test": 46,
+        "CFD/train": 57,
+        "CFD/val": 14
+      },
+      "manifest_sha256": "8f9dd2b3b69efd5f19a916f419e6906748ebf17d863933aa3e0d033b08dfe684",
+      "completed_full_benchmark_epochs": 0,
+      "full_benchmark_metrics": null,
+      "completed_reduced_overfit_epochs": 120,
+      "foreground_pixels_per_fixture": [
+        291,
+        273
+      ],
+      "overfit_passed": true,
+      "training_micro_f1": 0.9734982332155477,
+      "checkpoint": "experiments/CFD/smoke_seed42/best.pt"
+    }
+  },
+  "device": "Quadro P620, 4GB; CPU available",
+  "app_url": "http://127.0.0.1:8502",
+  "doi": null
+}

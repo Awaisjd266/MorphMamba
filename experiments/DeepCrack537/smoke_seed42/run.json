@@ -1,0 +1,44 @@
+{
+  "model_config": {
+    "channels": [
+      8,
+      16,
+      24,
+      32
+    ],
+    "depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "state_dim": 2,
+    "variant": "full"
+  },
+  "total_parameters": 729785,
+  "trainable_parameters": 729785,
+  "train_config": {
+    "epochs": 120,
+    "patch_size": 64,
+    "effective_batch": 2,
+    "microbatch": 1,
+    "lr": 0.003,
+    "weight_decay": 0.0001,
+    "warmup": 1,
+    "workers": 0,
+    "amp": "off"
+  },
+  "dataset": "DeepCrack537",
+  "seed": 42,
+  "manifest_sha256": "a4f0ed13a34cd690c8e5d4b22c4f6a08dd5b28df33c966e9f90cea0ef60d6750",
+  "device": "cpu",
+  "dry_run": false,
+  "foreground_pixels_per_fixture": [
+    660,
+    760
+  ],
+  "fixture_original_ids": [
+    "11111",
+    "11113"
+  ]
+}

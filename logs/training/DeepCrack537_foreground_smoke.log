@@ -1,0 +1,173 @@
+2026-12-12 05:11:28,753 INFO epoch=1 loss=3.640236 f1=0.137475 elapsed=1.0s
+2026-12-12 05:11:30,037 INFO epoch=2 loss=2.973208 f1=0.548666 elapsed=1.0s
+2026-12-12 05:11:31,177 INFO epoch=3 loss=2.882453 f1=0.456522 elapsed=0.8s
+2026-12-12 05:11:32,251 INFO epoch=4 loss=2.499840 f1=0.758977 elapsed=0.9s
+2026-12-12 05:11:33,512 INFO epoch=5 loss=2.289270 f1=0.788567 elapsed=1.0s
+2026-12-12 05:11:34,774 INFO epoch=6 loss=2.056188 f1=0.880646 elapsed=0.9s
+2026-12-12 05:11:35,983 INFO epoch=7 loss=1.941624 f1=0.888966 elapsed=0.9s
+2026-12-12 05:11:37,390 INFO epoch=8 loss=1.827959 f1=0.880471 elapsed=1.1s
+2026-12-12 05:11:38,549 INFO epoch=9 loss=1.746957 f1=0.879375 elapsed=0.9s
+2026-12-12 05:11:39,738 INFO epoch=10 loss=1.658549 f1=0.891911 elapsed=1.0s
+2026-12-12 05:11:40,882 INFO epoch=11 loss=1.598631 f1=0.887964 elapsed=0.9s
+2026-12-12 05:11:41,737 INFO epoch=12 loss=1.537246 f1=0.892667 elapsed=0.7s
+2026-12-12 05:11:42,747 INFO epoch=13 loss=1.503464 f1=0.890266 elapsed=0.7s
+2026-12-12 05:11:43,687 INFO epoch=14 loss=1.457812 f1=0.893802 elapsed=0.8s
+2026-12-12 05:11:44,722 INFO epoch=15 loss=1.422055 f1=0.897354 elapsed=0.8s
+2026-12-12 05:11:45,713 INFO epoch=16 loss=1.398092 f1=0.896864 elapsed=0.7s
+2026-12-12 05:11:46,666 INFO epoch=17 loss=1.363853 f1=0.899929 elapsed=0.8s
+2026-12-12 05:11:47,655 INFO epoch=18 loss=1.336214 f1=0.898415 elapsed=0.8s
+2026-12-12 05:11:48,695 INFO epoch=19 loss=1.312438 f1=0.899822 elapsed=0.9s
+2026-12-12 05:11:49,658 INFO epoch=20 loss=1.287093 f1=0.900140 elapsed=0.8s
+2026-12-12 05:11:50,719 INFO epoch=21 loss=1.266199 f1=0.899861 elapsed=0.8s
+2026-12-12 05:11:51,755 INFO epoch=22 loss=1.243969 f1=0.901767 elapsed=0.8s
+2026-12-12 05:11:53,028 INFO epoch=23 loss=1.223579 f1=0.901639 elapsed=0.9s
+2026-12-12 05:11:54,105 INFO epoch=24 loss=1.202279 f1=0.900983 elapsed=0.9s
+2026-12-12 05:11:55,197 INFO epoch=25 loss=1.182732 f1=0.903813 elapsed=0.9s
+2026-12-12 05:11:56,644 INFO epoch=26 loss=1.165112 f1=0.905218 elapsed=1.1s
+2026-12-12 05:11:57,659 INFO epoch=27 loss=1.144138 f1=0.908383 elapsed=0.7s
+2026-12-12 05:11:58,779 INFO epoch=28 loss=1.127743 f1=0.907826 elapsed=0.9s
+2026-12-12 05:11:59,973 INFO epoch=29 loss=1.109998 f1=0.910870 elapsed=0.9s
+2026-12-12 05:12:01,110 INFO epoch=30 loss=1.093406 f1=0.913519 elapsed=0.9s
+2026-12-12 05:12:02,183 INFO epoch=31 loss=1.075018 f1=0.915325 elapsed=0.8s
+2026-12-12 05:12:03,276 INFO epoch=32 loss=1.062316 f1=0.917220 elapsed=0.8s
+2026-12-12 05:12:04,448 INFO epoch=33 loss=1.045872 f1=0.916488 elapsed=0.9s
+2026-12-12 05:12:05,524 INFO epoch=34 loss=1.030968 f1=0.920953 elapsed=0.9s
+2026-12-12 05:12:06,743 INFO epoch=35 loss=1.013612 f1=0.919395 elapsed=0.9s
+2026-12-12 05:12:07,993 INFO epoch=36 loss=0.997930 f1=0.920868 elapsed=1.0s
+2026-12-12 05:12:09,246 INFO epoch=37 loss=0.985110 f1=0.925466 elapsed=1.0s
+2026-12-12 05:12:10,457 INFO epoch=38 loss=0.976719 f1=0.919656 elapsed=0.9s
+2026-12-12 05:12:11,625 INFO epoch=39 loss=0.969010 f1=0.921569 elapsed=1.0s
+2026-12-12 05:12:14,103 INFO epoch=40 loss=0.944775 f1=0.923507 elapsed=2.2s
+2026-12-12 05:12:15,222 INFO epoch=41 loss=0.939304 f1=0.922967 elapsed=0.8s
+2026-12-12 05:12:16,144 INFO epoch=42 loss=0.939557 f1=0.925776 elapsed=0.8s
+2026-12-12 05:12:17,131 INFO epoch=43 loss=0.913686 f1=0.929258 elapsed=0.7s
+2026-12-12 05:12:18,128 INFO epoch=44 loss=0.928969 f1=0.917188 elapsed=0.8s
+2026-12-12 05:12:19,021 INFO epoch=45 loss=0.900386 f1=0.925820 elapsed=0.7s
+2026-12-12 05:12:19,957 INFO epoch=46 loss=0.913529 f1=0.923949 elapsed=0.8s
+2026-12-12 05:12:21,025 INFO epoch=47 loss=0.902427 f1=0.922252 elapsed=0.9s
+2026-12-12 05:12:22,169 INFO epoch=48 loss=0.874968 f1=0.931907 elapsed=1.0s
+2026-12-12 05:12:23,209 INFO epoch=49 loss=0.879879 f1=0.927663 elapsed=0.7s
+2026-12-12 05:12:24,149 INFO epoch=50 loss=0.861141 f1=0.932120 elapsed=0.8s
+2026-12-12 05:12:25,244 INFO epoch=51 loss=0.854398 f1=0.930265 elapsed=0.8s
+2026-12-12 05:12:26,279 INFO epoch=52 loss=0.850237 f1=0.932639 elapsed=0.8s
+2026-12-12 05:12:27,591 INFO epoch=53 loss=0.832978 f1=0.936514 elapsed=1.0s
+2026-12-12 05:12:28,857 INFO epoch=54 loss=0.831193 f1=0.935093 elapsed=1.0s
+2026-12-12 05:12:30,021 INFO epoch=55 loss=0.818706 f1=0.938298 elapsed=1.0s
+2026-12-12 05:12:31,212 INFO epoch=56 loss=0.812363 f1=0.939834 elapsed=0.9s
+2026-12-12 05:12:32,395 INFO epoch=57 loss=0.803141 f1=0.942189 elapsed=0.9s
+2026-12-12 05:12:33,389 INFO epoch=58 loss=0.794787 f1=0.943343 elapsed=0.7s
+2026-12-12 05:12:34,395 INFO epoch=59 loss=0.790538 f1=0.943955 elapsed=0.7s
+2026-12-12 05:12:35,435 INFO epoch=60 loss=0.777794 f1=0.947110 elapsed=0.8s
+2026-12-12 05:12:36,376 INFO epoch=61 loss=0.772629 f1=0.949117 elapsed=0.7s
+2026-12-12 05:12:37,339 INFO epoch=62 loss=0.764465 f1=0.948798 elapsed=0.7s
+2026-12-12 05:12:38,277 INFO epoch=63 loss=0.757652 f1=0.948818 elapsed=0.8s
+2026-12-12 05:12:39,231 INFO epoch=64 loss=0.750794 f1=0.951005 elapsed=0.8s
+2026-12-12 05:12:40,542 INFO epoch=65 loss=0.743845 f1=0.948664 elapsed=1.0s
+2026-12-12 05:12:42,209 INFO epoch=66 loss=0.749166 f1=0.942671 elapsed=1.3s
+2026-12-12 05:12:43,512 INFO epoch=67 loss=0.736408 f1=0.949807 elapsed=1.1s
+2026-12-12 05:12:44,508 INFO epoch=68 loss=0.726987 f1=0.953048 elapsed=0.8s
+2026-12-12 05:12:45,727 INFO epoch=69 loss=0.721202 f1=0.953497 elapsed=0.9s
+2026-12-12 05:12:46,936 INFO epoch=70 loss=0.715369 f1=0.953911 elapsed=0.9s
+2026-12-12 05:12:48,091 INFO epoch=71 loss=0.713282 f1=0.952180 elapsed=0.9s
+2026-12-12 05:12:49,302 INFO epoch=72 loss=0.708265 f1=0.953043 elapsed=1.0s
+2026-12-12 05:12:50,744 INFO epoch=73 loss=0.703277 f1=0.953802 elapsed=1.2s
+2026-12-12 05:12:51,806 INFO epoch=74 loss=0.695272 f1=0.953943 elapsed=0.9s
+2026-12-12 05:12:53,052 INFO epoch=75 loss=0.689263 f1=0.955548 elapsed=1.0s
+2026-12-12 05:12:54,283 INFO epoch=76 loss=0.686063 f1=0.957836 elapsed=1.0s
+2026-12-12 05:12:55,257 INFO epoch=77 loss=0.684834 f1=0.956797 elapsed=0.7s
+2026-12-12 05:12:56,215 INFO epoch=78 loss=0.681561 f1=0.959097 elapsed=0.8s
+2026-12-12 05:12:57,309 INFO epoch=79 loss=0.676245 f1=0.956067 elapsed=0.8s
+2026-12-12 05:12:58,347 INFO epoch=80 loss=0.670056 f1=0.957469 elapsed=0.8s
+2026-12-12 05:12:59,408 INFO epoch=81 loss=0.664601 f1=0.958421 elapsed=0.9s
+2026-12-12 05:13:00,664 INFO epoch=82 loss=0.661446 f1=0.960674 elapsed=1.0s
+2026-12-12 05:13:01,655 INFO epoch=83 loss=0.659076 f1=0.958672 elapsed=0.7s
+2026-12-12 05:13:02,609 INFO epoch=84 loss=0.656119 f1=0.960028 elapsed=0.8s
+2026-12-12 05:13:03,560 INFO epoch=85 loss=0.651796 f1=0.959859 elapsed=0.8s
+2026-12-12 05:13:04,534 INFO epoch=86 loss=0.648226 f1=0.961606 elapsed=0.8s
+2026-12-12 05:13:05,767 INFO epoch=87 loss=0.645682 f1=0.960647 elapsed=1.0s
+2026-12-12 05:13:06,806 INFO epoch=88 loss=0.641948 f1=0.961295 elapsed=0.8s
+2026-12-12 05:13:07,758 INFO epoch=89 loss=0.638750 f1=0.961322 elapsed=0.8s
+2026-12-12 05:13:08,736 INFO epoch=90 loss=0.636277 f1=0.962052 elapsed=0.8s
+2026-12-12 05:13:09,896 INFO epoch=91 loss=0.633937 f1=0.961918 elapsed=0.9s
+2026-12-12 05:13:10,773 INFO epoch=92 loss=0.631171 f1=0.962364 elapsed=0.7s
+2026-12-12 05:13:11,877 INFO epoch=93 loss=0.629376 f1=0.963872 elapsed=0.8s
+2026-12-12 05:13:13,085 INFO epoch=94 loss=0.627391 f1=0.961972 elapsed=1.0s
+2026-12-12 05:13:14,026 INFO epoch=95 loss=0.625158 f1=0.963745 elapsed=0.8s
+2026-12-12 05:13:15,137 INFO epoch=96 loss=0.623531 f1=0.964524 elapsed=0.9s
+2026-12-12 05:13:16,666 INFO epoch=97 loss=0.621651 f1=0.963771 elapsed=1.2s
+2026-12-12 05:13:17,675 INFO epoch=98 loss=0.620225 f1=0.963745 elapsed=0.8s
+2026-12-12 05:13:18,743 INFO epoch=99 loss=0.618740 f1=0.963457 elapsed=0.9s
+2026-12-12 05:13:19,748 INFO epoch=100 loss=0.617418 f1=0.963822 elapsed=0.8s
+2026-12-12 05:13:20,716 INFO epoch=101 loss=0.616147 f1=0.963432 elapsed=0.8s
+2026-12-12 05:13:21,948 INFO epoch=102 loss=0.615127 f1=0.964814 elapsed=1.0s
+2026-12-12 05:13:23,218 INFO epoch=103 loss=0.614031 f1=0.964863 elapsed=0.9s
+2026-12-12 05:13:24,356 INFO epoch=104 loss=0.613142 f1=0.965590 elapsed=0.9s
+2026-12-12 05:13:25,583 INFO epoch=105 loss=0.612301 f1=0.964863 elapsed=0.9s
+2026-12-12 05:13:26,768 INFO epoch=106 loss=0.611553 f1=0.964814 elapsed=1.0s
+2026-12-12 05:13:27,660 INFO epoch=107 loss=0.610911 f1=0.965517 elapsed=0.7s
+2026-12-12 05:13:28,633 INFO epoch=108 loss=0.610331 f1=0.965517 elapsed=0.8s
+2026-12-12 05:13:29,595 INFO epoch=109 loss=0.609853 f1=0.965541 elapsed=0.8s
+2026-12-12 05:13:30,569 INFO epoch=110 loss=0.609451 f1=0.965905 elapsed=0.8s
+2026-12-12 05:13:31,794 INFO epoch=111 loss=0.609089 f1=0.965541 elapsed=1.0s
+2026-12-12 05:13:32,814 INFO epoch=112 loss=0.608782 f1=0.965178 elapsed=0.8s
+2026-12-12 05:13:33,737 INFO epoch=113 loss=0.608538 f1=0.965517 elapsed=0.7s
+2026-12-12 05:13:34,576 INFO epoch=114 loss=0.608350 f1=0.965517 elapsed=0.7s
+2026-12-12 05:13:35,388 INFO epoch=115 loss=0.608203 f1=0.965517 elapsed=0.7s
+2026-12-12 05:13:36,197 INFO epoch=116 loss=0.608092 f1=0.965517 elapsed=0.7s
+2026-12-12 05:13:37,031 INFO epoch=117 loss=0.608014 f1=0.965517 elapsed=0.7s
+2026-12-12 05:13:37,860 INFO epoch=118 loss=0.607962 f1=0.965517 elapsed=0.7s
+2026-12-12 05:13:38,915 INFO epoch=119 loss=0.607933 f1=0.965517 elapsed=0.9s
+2026-12-12 05:13:39,788 INFO epoch=120 loss=0.607920 f1=0.965517 elapsed=0.7s
+{
+  "model_config": {
+    "channels": [
+      8,
+      16,
+      24,
+      32
+    ],
+    "depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "state_dim": 2,
+    "variant": "full"
+  },
+  "total_parameters": 729785,
+  "trainable_parameters": 729785,
+  "train_config": {
+    "epochs": 120,
+    "patch_size": 64,
+    "effective_batch": 2,
+    "microbatch": 1,
+    "lr": 0.003,
+    "weight_decay": 0.0001,
+    "warmup": 1,
+    "workers": 0,
+    "amp": "off"
+  },
+  "dataset": "DeepCrack537",
+  "seed": 42,
+  "manifest_sha256": "a4f0ed13a34cd690c8e5d4b22c4f6a08dd5b28df33c966e9f90cea0ef60d6750",
+  "device": "cpu",
+  "dry_run": false,
+  "foreground_pixels_per_fixture": [
+    660,
+    760
+  ],
+  "fixture_original_ids": [
+    "11111",
+    "11113"
+  ],
+  "completed_epochs": 120,
+  "best_validation_f1": null,
+  "status": "overfit_fixture",
+  "initial_loss": 3.6402361392974854,
+  "final_loss": 0.607919842004776,
+  "train_f1": 0.9655172413793104,
+  "passed": true,
+  "criterion": "each crop contains crack pixels; final joint loss <60% of initial and training micro F1 >=0.8 at threshold 0.5",
+  "gate_scope": "subset/crop/model configuration in this report; not a full-width overfit claim"
+}

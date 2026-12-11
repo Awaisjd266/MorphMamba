@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=78"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "morphmamba"
+version = "0.1.0"
+description = "Morphology-guided pavement crack segmentation research application"
+requires-python = ">=3.12,<3.13"
+authors = [{name = "Muhammad Awais"}]
+license = "MIT"
+dependencies = ["torch==2.7.1", "numpy>=2.1", "scipy>=1.14", "scikit-image>=0.25", "pillow>=11", "streamlit>=1.41", "opencv-python-headless>=4.10", "pandas>=2.2", "matplotlib>=3.9", "requests>=2.32"]
+
+[project.scripts]
+morphmamba = "morphmamba.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["morphmamba*"]
+namespaces = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: full-width full-resolution checks", "cuda: requires NVIDIA GPU"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/streamlit_app.py" = ["E402"]
+
+[tool.mypy]
+ignore_missing_imports = true
+follow_imports = "skip"
+disable_error_code = ["import-untyped"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "data", "cache"]
+skips = ["B101", "B311"]
