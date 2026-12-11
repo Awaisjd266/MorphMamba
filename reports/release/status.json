@@ -7,7 +7,11 @@
     "Dataset acquisition/audits",
     "Three real foreground subset overfit runs",
     "Local app UI and video smoke",
-    "Lint/type/source security checks"
+    "Lint/type/source security checks",
+    "Windows 02_verify.ps1 executed successfully",
+    "Implementation branch uploaded; draft PR #1 created",
+    "First GitHub CI run passed",
+    "Code-only archive checksums verified"
   ],
   "failed": [],
   "blocked": {
@@ -79,5 +83,30 @@
   },
   "device": "Quadro P620, 4GB; CPU available",
   "app_url": "http://127.0.0.1:8502",
-  "doi": null
+  "doi": null,
+  "archive": {
+    "status": "ARCHIVE_VERIFIED",
+    "archive": "morphmamba-code-v0.1.0.zip",
+    "bytes": 607993,
+    "sha256": "beb151bfa651e13ce0e6dad40c7322eb15bf4d5dd71bdafcaa81d44dffe79234",
+    "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
+    "owned_files": 115,
+    "datasets_included": false,
+    "weights_included": false
+  },
+  "github": {
+    "remote": "https://github.com/Awaisjd266/MorphMamba.git",
+    "branch": "codex/morphmamba-research-app",
+    "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
+    "pull_request": "https://github.com/Awaisjd266/MorphMamba/pull/1",
+    "draft": true,
+    "pushed_utc": "2026-12-11T21:22:50.340009+00:00",
+    "verified_by": "successful git push plus GitHub PR and workflow API",
+    "initial_ci": {
+      "run_id": 48877840377,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "latest_commit_ci": "see GitHub Actions; wrapper correction also verified locally"
+  }
 }

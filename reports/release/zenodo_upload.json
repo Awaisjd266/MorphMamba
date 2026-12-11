@@ -1,0 +1,9 @@
+{
+  "status": "READY_TO_UPLOAD",
+  "reason": "Authenticated Zenodo session/token required",
+  "archive": "morphmamba-code-v0.1.0.zip",
+  "bytes": 607993,
+  "sha256": "beb151bfa651e13ce0e6dad40c7322eb15bf4d5dd71bdafcaa81d44dffe79234",
+  "published": false,
+  "doi": null
+}
