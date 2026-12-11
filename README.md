@@ -6,7 +6,7 @@ MorphMamba combines a convolutional branch for local crack structure with eight 
 
 This repository contains the Python/PyTorch model, geometry supervision, resumable training, full-image tiled inference, evaluation, a local Streamlit workbench and numerical regression tests. It was authored from the supplied concise methodology and execution specification. The referenced `morphmamba_research.zip` was not supplied; no unseen reference implementation has been audited.
 
-**Performance status:** full-size numerical backward checks and reduced real-data overfit checks are software evidence. Full 150-epoch benchmark experiments, independent seeds, cross-domain scores and state-of-the-art claims are **NOT RUN**. No validated pavement-assessment checkpoint is bundled. Manuscript publication status and a paper DOI were not provided. Zenodo publication has not occurred.
+**Performance status:** full-size numerical backward checks and reduced real-data overfit checks are software evidence. Full 150-epoch benchmark experiments, independent seeds, cross-domain scores and state-of-the-art claims are **NOT RUN**. No validated pavement-assessment checkpoint is bundled. Manuscript publication status and a paper DOI were not provided. The [Zenodo software draft](https://zenodo.org/uploads/25106213) is uploaded and checksum-verified; publication has not occurred.
 
 ## Contents
 
