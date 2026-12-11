@@ -22,7 +22,7 @@ def architecture() -> None:
     ax.set(xlim=(0, 14), ylim=(0, 6))
     ax.axis("off")
     boxes = [
-        (0.3, 2.5, "RGB image\nH × W"),
+        (0.1, 2.5, "RGB image\nH × W"),
         (2.2, 2.5, "1. Hierarchical\nembedding"),
         (4.3, 4.3, "2. Shared\nmorphology (7)"),
         (4.3, 2.5, "3. Guided\nconvolution"),
@@ -38,18 +38,19 @@ def architecture() -> None:
         ax.add_patch(box)
         ax.text(x + 0.9, y + 0.5, title, ha="center", va="center", fontsize=10, color="#15345a")
     for a, b in [
-        ((2.1, 3), (2.2, 3)),
+        ((1.9, 3), (2.2, 3)),
         ((4, 3), (4.3, 3)),
         ((4, 3), (4.3, 4.8)),
         ((4, 3), (4.3, 1.2)),
         ((5.2, 4.3), (5.2, 3.5)),
-        ((5.2, 4.3), (6.5, 1.2)),
         ((6.1, 3), (7.1, 3)),
         ((6.1, 1.2), (7.1, 2.7)),
         ((8.9, 3), (9.3, 3)),
         ((11.1, 3), (11.5, 3)),
     ]:
         ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=12, color="#4a6887"))
+    ax.plot([6.1, 6.6, 6.6, 5.8], [4.8, 4.8, 1.9, 1.9], color="#4a6887", linewidth=1.2)
+    ax.add_patch(FancyArrowPatch((5.8, 1.9), (5.8, 1.7), arrowstyle="-|>", mutation_scale=12, color="#4a6887"))
     ax.text(
         0.3,
         5.7,

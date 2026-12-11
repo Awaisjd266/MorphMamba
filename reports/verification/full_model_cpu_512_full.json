@@ -37,7 +37,7 @@
     "topology": 0.995577871799469
   },
   "active_parameters": 7618069,
-  "elapsed_seconds_forward_and_backward": 52.03813490000903,
+  "elapsed_seconds_forward_and_backward": 36.75980699999491,
   "peak_allocated_gpu_bytes": 0,
   "peak_reserved_gpu_bytes": 0
 }
