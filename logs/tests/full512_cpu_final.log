@@ -1,0 +1,43 @@
+{
+  "torch_version": "2.7.1+cu118",
+  "model_config": {
+    "channels": [
+      64,
+      128,
+      256,
+      512
+    ],
+    "depths": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "state_dim": 16,
+    "variant": "full"
+  },
+  "total_parameters": 7618069,
+  "trainable_parameters": 7618069,
+  "device": "cpu",
+  "input_shape": [
+    1,
+    3,
+    512,
+    512
+  ],
+  "passed": true,
+  "fixture": "SYNTHETIC geometry; numerical verification only",
+  "full_benchmark_configuration": true,
+  "loss": 4.586369514465332,
+  "components": {
+    "seg": 2.3478541374206543,
+    "morph": 2.077727794647217,
+    "boundary": 1.5693635940551758,
+    "skeleton": 1.772807002067566,
+    "topology": 0.995577871799469
+  },
+  "active_parameters": 7618069,
+  "elapsed_seconds_forward_and_backward": 52.03813490000903,
+  "peak_allocated_gpu_bytes": 0,
+  "peak_reserved_gpu_bytes": 0
+}

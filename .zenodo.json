@@ -1,0 +1,11 @@
+{
+  "title": "MorphMamba: Morphology-Guided Convolutional and Selective State Space Modeling for Pavement Crack Segmentation",
+  "upload_type": "software",
+  "creators": [{"name": "Awais, Muhammad"}],
+  "description": "Research Python/PyTorch implementation of MorphMamba for pavement crack segmentation, including morphology supervision, exact diagonal selective recurrence with eight independent scan directions, training/evaluation tools, tests and a local Streamlit workbench. Numerical verification and reduced real-data overfit checks are distinct from full benchmark validation. No full benchmark accuracy is claimed. Dataset bytes, manuscript inputs and model weights are excluded. Not certified for autonomous vehicle control.",
+  "version": "0.1.0",
+  "license": "mit",
+  "access_right": "open",
+  "keywords": ["pavement crack segmentation", "PyTorch", "morphology", "selective state space models", "MorphMamba"],
+  "related_identifiers": [{"identifier": "https://github.com/Awaisjd266/MorphMamba", "relation": "isSupplementTo", "scheme": "url"}]
+}

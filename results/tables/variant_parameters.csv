@@ -1,0 +1,7 @@
+variant,total_parameters,gradient_connected_parameters,same_widths_depths_state_directions,equal_parameter_budget,fixture
+cnn,4742880,4742880,True,False,64x64 logits backward; morphology shared decoder present in every variant
+ssm,5469186,5469186,True,False,64x64 logits backward; morphology shared decoder present in every variant
+plain,7603488,7603488,True,False,64x64 logits backward; morphology shared decoder present in every variant
+generic,7607078,7607078,True,False,64x64 logits backward; morphology shared decoder present in every variant
+morph,7605280,7605280,True,False,64x64 logits backward; morphology shared decoder present in every variant
+full,7618069,7618069,True,False,64x64 logits backward; morphology shared decoder present in every variant

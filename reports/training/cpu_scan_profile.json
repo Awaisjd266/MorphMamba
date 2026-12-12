@@ -1,0 +1,274 @@
+{
+  "steps": [
+    {
+      "backend": "reference",
+      "checkpoint": "on",
+      "threads": 4,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 32.53022969997255,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466347694396973,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424299597740173
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba",
+      "checkpoint": "on",
+      "threads": 4,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 13.298109400027897,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466348886489868,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba",
+      "checkpoint": "off",
+      "threads": 4,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 11.865272500028368,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466348886489868,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba_fused",
+      "checkpoint": "off",
+      "threads": 4,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 14.085167199955322,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466347694396973,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba",
+      "checkpoint": "off",
+      "threads": 1,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 21.754359400016256,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466347694396973,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba",
+      "checkpoint": "off",
+      "threads": 2,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 14.058751299977303,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466347694396973,
+        "skeleton": 1.8516901731491089,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba",
+      "checkpoint": "off",
+      "threads": 4,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 11.740289799985476,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466348886489868,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba_fused",
+      "checkpoint": "off",
+      "threads": 1,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 16.59039580001263,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466348886489868,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba_fused",
+      "checkpoint": "off",
+      "threads": 2,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 13.359534099989105,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466347694396973,
+        "skeleton": 1.8516901731491089,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba_fused",
+      "checkpoint": "off",
+      "threads": 4,
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339674472808838,
+      "seconds": 13.399787399976049,
+      "components": {
+        "seg": 2.1479616165161133,
+        "morph": 2.1005301475524902,
+        "boundary": 1.4466347694396973,
+        "skeleton": 1.8516902923583984,
+        "topology": 0.9424300193786621
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba",
+      "checkpoint": "off",
+      "threads": 4,
+      "memory_format": "channels_last",
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339659690856934,
+      "seconds": 13.019008999981452,
+      "components": {
+        "seg": 2.1479482650756836,
+        "morph": 2.1005208492279053,
+        "boundary": 1.4466334581375122,
+        "skeleton": 1.8517022132873535,
+        "topology": 0.9424251914024353
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba",
+      "checkpoint": "off",
+      "threads": 6,
+      "memory_format": "channels_last",
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339643955230713,
+      "seconds": 13.277838499983773,
+      "components": {
+        "seg": 2.1479265689849854,
+        "morph": 2.1005306243896484,
+        "boundary": 1.4466321468353271,
+        "skeleton": 1.851710557937622,
+        "topology": 0.9424282312393188
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba_fused",
+      "checkpoint": "off",
+      "threads": 4,
+      "memory_format": "channels_last",
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339659690856934,
+      "seconds": 13.732718300016131,
+      "components": {
+        "seg": 2.1479482650756836,
+        "morph": 2.1005208492279053,
+        "boundary": 1.4466334581375122,
+        "skeleton": 1.8517022132873535,
+        "topology": 0.9424251914024353
+      },
+      "gradient_checks": "all parameters active and finite"
+    },
+    {
+      "backend": "numba_fused",
+      "checkpoint": "off",
+      "threads": 6,
+      "memory_format": "channels_last",
+      "parameters": 7618069,
+      "patch_size": 512,
+      "dataset": "CFD",
+      "eta": 1.0,
+      "loss": 4.339643955230713,
+      "seconds": 12.928271499986295,
+      "components": {
+        "seg": 2.1479265689849854,
+        "morph": 2.1005306243896484,
+        "boundary": 1.4466321468353271,
+        "skeleton": 1.851710557937622,
+        "topology": 0.9424282312393188
+      },
+      "gradient_checks": "all parameters active and finite"
+    }
+  ]
+}

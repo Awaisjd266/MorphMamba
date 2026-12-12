@@ -1,0 +1,90 @@
+All checks passed!
+Success: no issues found in 15 source files
+python.exe : [main]	INFO	profile include tests: None
+At C:\Users\Javed\Desktop\12-12-2026\MorphMamba\scripts\powershell\common.ps1:22 char:9
++         & $Exe @Arguments 2>&1 | Tee-Object -FilePath $log -ErrorActi ...
++         ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([main]	INFO	profile include tests: None:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[main]	INFO	profile exclude tests: B101,B311
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	using config: pyproject.toml
+[main]	INFO	running on Python 3.12.0
+[tester]	WARNING	nosec encountered (B603), but no failed test on file .\run_app.py:21
+[tester]	WARNING	nosec encountered (B603), but no failed test on file .\run_app.py:28
+[tester]	WARNING	nosec encountered (B607), but no failed test on file scripts/python\package_release.py:27
+[manager]	WARNING	Test in comment: upload is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: integrity is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: only is not a test name or id, ignoring
+[tester]	WARNING	nosec encountered (B324), but no failed test on file scripts/python\zenodo_draft.py:53
+[tester]	WARNING	nosec encountered (B324), but no failed test on file scripts/python\zenodo_draft.py:53
+[tester]	WARNING	nosec encountered (B324), but no failed test on file scripts/python\zenodo_draft.py:53
+Run started:2026-12-11 21:20:09.976882+00:00
+
+Test results:
+	No issues identified.
+
+Code scanned:
+	Total lines of code: 2130
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 9
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 9
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 9
+Files skipped (0):
+...................................                                      [100%]
+35 passed in 10.63s
+{
+  "torch_version": "2.7.1+cu118",
+  "model_config": {
+    "channels": [
+      64,
+      128,
+      256,
+      512
+    ],
+    "depths": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "state_dim": 16,
+    "variant": "full"
+  },
+  "total_parameters": 7618069,
+  "trainable_parameters": 7618069,
+  "device": "cpu",
+  "input_shape": [
+    1,
+    3,
+    512,
+    512
+  ],
+  "passed": true,
+  "fixture": "SYNTHETIC geometry; numerical verification only",
+  "full_benchmark_configuration": true,
+  "loss": 4.586369514465332,
+  "components": {
+    "seg": 2.3478541374206543,
+    "morph": 2.077727794647217,
+    "boundary": 1.5693635940551758,
+    "skeleton": 1.772807002067566,
+    "topology": 0.995577871799469
+  },
+  "active_parameters": 7618069,
+  "elapsed_seconds_forward_and_backward": 36.75980699999491,
+  "peak_allocated_gpu_bytes": 0,
+  "peak_reserved_gpu_bytes": 0
+}

@@ -1,0 +1,11 @@
+{
+  "dataset": "CFD",
+  "source": "https://github.com/cuilimeng/CrackForest-dataset",
+  "download": "https://codeload.github.com/cuilimeng/CrackForest-dataset/zip/refs/heads/master",
+  "accessed_utc": "2026-12-11T20:43:17.151223+00:00",
+  "repository_revision_observed": "ed57c2d96754e6c7d105805cd29aeeb3a799f267",
+  "archive_sha256": "e502a2a91a3cd8cab382bd22bfc6732756a4f398e4931ef4a0d2fc9e4cd4000f",
+  "archive_size": 10125055,
+  "files": 393,
+  "redistribution": "EXCLUDED; review original research terms before other uses"
+}

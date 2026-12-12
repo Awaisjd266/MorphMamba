@@ -1,0 +1,172 @@
+{
+  "models": {
+    "unet": {
+      "model_id": "unet",
+      "display_name": "U-Net (64-base)",
+      "parameters": 31037633,
+      "initialization": "from scratch; no external pretrained backbone",
+      "upstream": "https://github.com/milesial/Pytorch-UNet",
+      "upstream_revision": "21d7850f2af30a9695bbeea75f3136aa538cfc4a",
+      "license": "GPL-3.0",
+      "implementation": "upstream model plus binary logit/output adapter",
+      "device": "cuda",
+      "verification": "reports\\verification\\baselines\\unet_cuda_512.json",
+      "configuration": {
+        "widths": [
+          64,
+          128,
+          256,
+          512,
+          1024
+        ],
+        "bilinear": false
+      }
+    },
+    "hrnet": {
+      "model_id": "hrnet",
+      "display_name": "HRNetV2-W32",
+      "parameters": 29537857,
+      "initialization": "from scratch; no external pretrained backbone",
+      "upstream": "https://github.com/HRNet/HRNet-Semantic-Segmentation",
+      "upstream_revision": "88419ab18813f2c9193985e2d4d31d3d07abe839",
+      "license": "MIT",
+      "implementation": "upstream model plus binary logit/output adapter",
+      "device": "cuda",
+      "verification": "reports\\verification\\baselines\\hrnet_cuda_512.json",
+      "configuration": {
+        "family": "HRNetV2",
+        "width": 32,
+        "head": "original concatenation/fusion segmentation head"
+      }
+    },
+    "segformer": {
+      "model_id": "segformer",
+      "display_name": "SegFormer-B2",
+      "parameters": 27347393,
+      "initialization": "from scratch; no external pretrained backbone",
+      "upstream": "https://github.com/huggingface/transformers",
+      "upstream_revision": "5.27.1",
+      "license": "Apache-2.0",
+      "implementation": "upstream model plus binary logit/output adapter",
+      "device": "cuda",
+      "verification": "reports\\verification\\baselines\\segformer_cuda_512.json",
+      "configuration": {
+        "variant": "B2",
+        "hidden_sizes": [
+          64,
+          128,
+          320,
+          512
+        ],
+        "depths": [
+          3,
+          4,
+          6,
+          3
+        ],
+        "decoder_channels": 768
+      }
+    },
+    "deepcrack": {
+      "model_id": "deepcrack",
+      "display_name": "DeepCrack-Zou",
+      "parameters": 30905011,
+      "initialization": "from scratch; no external pretrained backbone",
+      "upstream": "https://github.com/qinnzou/DeepCrack",
+      "upstream_revision": "f3988031dd2adc3d19b32d1c48a2bf90d12871ac",
+      "license": "No repository license identified; local source only",
+      "implementation": "upstream model plus binary logit/output adapter",
+      "device": "cpu",
+      "verification": "reports/verification/baselines/deepcrack_cpu_512.json",
+      "configuration": {
+        "variant": "Zou et al. 2019",
+        "side_outputs": 5,
+        "fused_output": true,
+        "fusion_activation_recomputation": "CUDA only; CPU direct upstream fusion after full-size verification"
+      }
+    },
+    "crackmer": {
+      "model_id": "crackmer",
+      "display_name": "Crackmer",
+      "parameters": 5633600,
+      "initialization": "from scratch; no external pretrained backbone",
+      "upstream": "https://github.com/zZhiG/crackmer",
+      "upstream_revision": "6702fd2c73f3c156165d780e6037996c03387306",
+      "license": "No repository license identified; local source only",
+      "implementation": "upstream model plus binary logit/output adapter",
+      "device": "cpu",
+      "verification": "reports/verification/baselines/crackmer_cpu_512.json",
+      "gradient_connected_parameters": 5628800,
+      "known_inactive": "Upstream c2_3 reuses conv2_2; conv2_3 (4,800 parameters) is registered but not used. Original author forward preserved.",
+      "configuration": {
+        "variant": "author-uploaded Net source, without width changes",
+        "note": "Current upstream source has 5.63M registered parameters; different from 9.63M reported in reference table B."
+      }
+    },
+    "deeplabv3plus": {
+      "model_id": "deeplabv3plus",
+      "display_name": "DeepLabV3+ R50",
+      "parameters": 39756705,
+      "initialization": "from scratch; no external pretrained backbone",
+      "upstream": "https://github.com/VainF/DeepLabV3Plus-Pytorch",
+      "upstream_revision": "4e1087de98bc49d55b9239ae92810ef7368660db",
+      "license": "MIT",
+      "implementation": "upstream model plus binary logit/output adapter",
+      "device": "cuda",
+      "verification": "reports\\verification\\baselines\\deeplabv3plus_cuda_512.json",
+      "configuration": {
+        "backbone": "ResNet50",
+        "output_stride": 16
+      }
+    },
+    "secrackseg": {
+      "model_id": "secrackseg",
+      "display_name": "SECrackSeg (paper reimplementation)",
+      "parameters": 223489496,
+      "initialization": "official SAM2 Hiera-L frozen encoder; random adapters/decoder",
+      "upstream": "https://github.com/facebookresearch/sam2",
+      "upstream_revision": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+      "license": "Apache-2.0 backbone; local paper reconstruction",
+      "implementation": "paper-guided reconstruction; not an author-released model",
+      "device": "cuda",
+      "verification": "reports\\verification\\baselines\\secrackseg_cuda_512.json",
+      "gradient_connected_parameters": 11340200,
+      "configuration": {
+        "backbone": "original SAM2 Hiera-L",
+        "frozen_encoder": true,
+        "adapter_width": 64,
+        "decoder_width": 64,
+        "dilation_rates": [
+          1,
+          3,
+          6,
+          12,
+          24
+        ],
+        "attention_reduction": 16,
+        "spatial_kernel": 7,
+        "weighted_loss_pool": 31,
+        "align_corners": false,
+        "pretrained_sha256": "7442e4e9b732a508f80e141e7c2913437a3610ee0c77381a66658c3a445df87b",
+        "note": "Paper-guided reconstruction, not an author release; unspecified choices disclosed."
+      }
+    }
+  },
+  "seed": 42,
+  "patch_size": 512,
+  "epochs": 150,
+  "effective_batch": 8,
+  "microbatch": 1,
+  "validation_every": 5,
+  "split_policy": "same audited local manifests for every model; complete train/val/test rows",
+  "loss_comparison": "Joint losses differ by architecture; compare validation-selected held-out segmentation metrics, not joint loss magnitudes.",
+  "software_versions": {
+    "torch": "2.7.1+cu118",
+    "torchvision": "0.22.1+cu118",
+    "transformers": "5.27.1",
+    "numpy": "2.5.5",
+    "hydra-core": "1.3.8",
+    "iopath": "0.1.10",
+    "yacs": "0.1.8"
+  }
+}

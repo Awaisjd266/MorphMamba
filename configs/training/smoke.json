@@ -1,0 +1,4 @@
+{
+  "model": {"channels": [8, 16, 24, 32], "depths": [1, 1, 1, 1], "state_dim": 2, "variant": "full"},
+  "training": {"epochs": 120, "patch_size": 64, "effective_batch": 2, "microbatch": 1, "lr": 0.003, "weight_decay": 0.0001, "warmup": 1, "workers": 0, "amp": "off"}
+}

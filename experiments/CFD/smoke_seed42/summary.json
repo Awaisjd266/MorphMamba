@@ -1,0 +1,53 @@
+{
+  "model_config": {
+    "channels": [
+      8,
+      16,
+      24,
+      32
+    ],
+    "depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "state_dim": 2,
+    "variant": "full"
+  },
+  "total_parameters": 729785,
+  "trainable_parameters": 729785,
+  "train_config": {
+    "epochs": 120,
+    "patch_size": 64,
+    "effective_batch": 2,
+    "microbatch": 1,
+    "lr": 0.003,
+    "weight_decay": 0.0001,
+    "warmup": 1,
+    "workers": 0,
+    "amp": "off"
+  },
+  "dataset": "CFD",
+  "seed": 42,
+  "manifest_sha256": "8f9dd2b3b69efd5f19a916f419e6906748ebf17d863933aa3e0d033b08dfe684",
+  "device": "cpu",
+  "dry_run": false,
+  "foreground_pixels_per_fixture": [
+    291,
+    273
+  ],
+  "fixture_original_ids": [
+    "002",
+    "003"
+  ],
+  "completed_epochs": 120,
+  "best_validation_f1": null,
+  "status": "overfit_fixture",
+  "initial_loss": 3.927520513534546,
+  "final_loss": 0.6355004906654358,
+  "train_f1": 0.9734982332155477,
+  "passed": true,
+  "criterion": "each crop contains crack pixels; final joint loss <60% of initial and training micro F1 >=0.8 at threshold 0.5",
+  "gate_scope": "subset/crop/model configuration in this report; not a full-width overfit claim"
+}

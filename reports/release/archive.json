@@ -1,0 +1,10 @@
+{
+  "status": "ARCHIVE_VERIFIED",
+  "archive": "morphmamba-code-v0.1.0.zip",
+  "bytes": 607993,
+  "sha256": "beb151bfa651e13ce0e6dad40c7322eb15bf4d5dd71bdafcaa81d44dffe79234",
+  "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
+  "owned_files": 115,
+  "datasets_included": false,
+  "weights_included": false
+}

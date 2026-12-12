@@ -1,0 +1,16 @@
+# Install PyTorch from the appropriate official CPU/CUDA index first.
+torch==2.7.1
+numpy>=2.1
+scipy>=1.14
+scikit-image>=0.25
+pillow>=11
+streamlit>=1.41
+opencv-python-headless>=4.10
+pandas>=2.2
+matplotlib>=3.9
+requests>=2.32
+pytest>=8
+ruff>=0.9
+mypy>=1.14
+bandit>=1.8
+pip-audit>=2.7

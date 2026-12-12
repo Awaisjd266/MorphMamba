@@ -1,0 +1,34 @@
+{
+  "selected_backend": "numba affine scan",
+  "activation_checkpointing": "off",
+  "threads": 4,
+  "precision": "FP32",
+  "model_parameters": 7618069,
+  "patch_size": 512,
+  "directions": 8,
+  "model_config_unchanged": true,
+  "datasets": [
+    "CFD",
+    "DeepCrack537",
+    "CRACK500"
+  ],
+  "reference_seconds": 32.53022969997255,
+  "accelerated_measurements_seconds": [
+    11.865272500028368,
+    11.740289799985476
+  ],
+  "speedup_range": [
+    2.74163359500549,
+    2.7708199928772452
+  ],
+  "loss_absolute_difference": 0.0,
+  "full_suite_tests": 49,
+  "compiled_training_resume_test": "passed; bitwise equal model weights within selected backend",
+  "tests_cover": "FP32 outputs, all eight input gradients, chunk carry, eta0/1, all direction-module parameter gradients, full512 joint loss and all parameter gradients finite",
+  "rejected_experiments": [
+    "Fused discretization: slower than selected affine backend",
+    "Channels-last: slower and did not satisfy the strict loss parity threshold; not used"
+  ],
+  "training_status": "RUNNING; full held-out benchmarks pending",
+  "result_scope": "timing/verification, not accuracy benchmark"
+}

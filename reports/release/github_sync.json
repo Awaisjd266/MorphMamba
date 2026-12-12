@@ -1,0 +1,15 @@
+{
+  "remote": "https://github.com/Awaisjd266/MorphMamba.git",
+  "branch": "codex/morphmamba-research-app",
+  "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
+  "pull_request": "https://github.com/Awaisjd266/MorphMamba/pull/1",
+  "draft": true,
+  "pushed_utc": "2026-12-11T21:22:50.340009+00:00",
+  "verified_by": "successful git push plus GitHub PR and workflow API",
+  "initial_ci": {
+    "run_id": 48877840377,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "latest_commit_ci": "see GitHub Actions; wrapper correction also verified locally"
+}

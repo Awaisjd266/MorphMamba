@@ -1,0 +1,100 @@
+{
+  "fixtures": [
+    {
+      "dataset": "CRACK500",
+      "training_crop_index": 0,
+      "foreground_pixels": 834,
+      "checkpoint_epoch": 107,
+      "scores": {
+        "accuracy": 0.999267578125,
+        "precision": 0.996415770609319,
+        "recall": 1.0,
+        "f1": 0.9982046678635548,
+        "foreground_iou": 0.996415770609319,
+        "background_iou": 0.9990803188228081,
+        "miou": 0.9977480447160636
+      },
+      "status": "TRAINING CROP ONLY; not held-out accuracy"
+    },
+    {
+      "dataset": "CRACK500",
+      "training_crop_index": 1,
+      "foreground_pixels": 1848,
+      "checkpoint_epoch": 107,
+      "scores": {
+        "accuracy": 0.99755859375,
+        "precision": 0.9962203023758099,
+        "recall": 0.9983766233766234,
+        "f1": 0.9972972972972973,
+        "foreground_iou": 0.9946091644204852,
+        "background_iou": 0.9955575299866726,
+        "miou": 0.9950833472035789
+      },
+      "status": "TRAINING CROP ONLY; not held-out accuracy"
+    },
+    {
+      "dataset": "DeepCrack537",
+      "training_crop_index": 0,
+      "foreground_pixels": 660,
+      "checkpoint_epoch": 110,
+      "scores": {
+        "accuracy": 0.99072265625,
+        "precision": 0.9697885196374623,
+        "recall": 0.9727272727272728,
+        "f1": 0.9712556732223904,
+        "foreground_iou": 0.9441176470588235,
+        "background_iou": 0.9889982628836133,
+        "miou": 0.9665579549712184
+      },
+      "status": "TRAINING CROP ONLY; not held-out accuracy"
+    },
+    {
+      "dataset": "DeepCrack537",
+      "training_crop_index": 1,
+      "foreground_pixels": 760,
+      "checkpoint_epoch": 110,
+      "scores": {
+        "accuracy": 0.9853515625,
+        "precision": 0.9593175853018373,
+        "recall": 0.9618421052631579,
+        "f1": 0.9605781865965834,
+        "foreground_iou": 0.9241466498103666,
+        "background_iou": 0.9821693907875185,
+        "miou": 0.9531580202989426
+      },
+      "status": "TRAINING CROP ONLY; not held-out accuracy"
+    },
+    {
+      "dataset": "CFD",
+      "training_crop_index": 0,
+      "foreground_pixels": 291,
+      "checkpoint_epoch": 106,
+      "scores": {
+        "accuracy": 0.99609375,
+        "precision": 0.9725085910652921,
+        "recall": 0.9725085910652921,
+        "f1": 0.9725085910652921,
+        "foreground_iou": 0.9464882943143813,
+        "background_iou": 0.995803829006032,
+        "miou": 0.9711460616602067
+      },
+      "status": "TRAINING CROP ONLY; not held-out accuracy"
+    },
+    {
+      "dataset": "CFD",
+      "training_crop_index": 1,
+      "foreground_pixels": 273,
+      "checkpoint_epoch": 106,
+      "scores": {
+        "accuracy": 0.996337890625,
+        "precision": 0.967391304347826,
+        "recall": 0.978021978021978,
+        "f1": 0.9726775956284153,
+        "foreground_iou": 0.9468085106382979,
+        "background_iou": 0.9960825280752155,
+        "miou": 0.9714455193567566
+      },
+      "status": "TRAINING CROP ONLY; not held-out accuracy"
+    }
+  ]
+}

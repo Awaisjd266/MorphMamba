@@ -1,0 +1,12 @@
+{
+  "dataset": "CRACK500",
+  "source": "https://github.com/fyangneil/pavement-crack-detection",
+  "download": "https://www.kaggle.com/api/v1/datasets/download/pauldavid22/crack50020220509t090436z001",
+  "accessed_utc": "2026-12-11T20:47:32.121126+00:00",
+  "repository_revision_observed": "956083b0816493191d8d5a6739e24d47fe22deaa",
+  "archive_sha256": "f2c64507a14a82bf05ab9ac92052db136d0820df2ff727519e2158ac687a02d1",
+  "archive_size": 1643195204,
+  "files": 10487,
+  "redistribution": "EXCLUDED; review original research terms before other uses",
+  "provenance_note": "User-specified Kaggle mirror; original repository supplies benchmark protocol, not archive identity"
+}
