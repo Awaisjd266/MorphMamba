@@ -154,6 +154,11 @@ def train(
     )
     history_path = output / "epochs.jsonl"
     initial_loss, final_loss, final_train_f1 = None, None, 0.0
+    if epoch_start and history_path.exists():
+        with history_path.open(encoding="utf-8") as history:
+            first_record = next((line for line in history if line.strip()), None)
+        if first_record:
+            initial_loss = float(json.loads(first_record)["loss"])
     for epoch in range(epoch_start, config.epochs):
         start = time.perf_counter()
         if device.startswith("cuda"):
@@ -166,6 +171,20 @@ def train(
         accumulation = config.effective_batch // config.microbatch
         eta = float(np.clip(((epoch + 1) - 20) / 30, 0, 1))
         for index, batch in enumerate(loader):
+            save_json(
+                output / "progress.json",
+                {
+                    "stage": "forward_backward",
+                    "dataset": dataset,
+                    "completed_epochs": epoch,
+                    "target_epochs": config.epochs,
+                    "current_epoch": epoch + 1,
+                    "completed_batches": index,
+                    "batches_per_epoch": len(loader),
+                    "full_width": list(model_config.channels) == [64, 128, 256, 512],
+                    "device": device,
+                },
+            )
             batch = {key: value.to(device) for key, value in batch.items()}
             # Last accumulation group uses its actual number of microbatches.
             group_start = (index // accumulation) * accumulation
@@ -193,9 +212,43 @@ def train(
             counts += confusion(
                 result["logits"].detach().sigmoid().cpu().numpy() >= 0.5, batch["mask"].cpu().numpy() > 0.5
             )
+            LOGGER.info(
+                "epoch=%d/%d batch=%d/%d joint_loss=%.6f",
+                epoch + 1,
+                config.epochs,
+                index + 1,
+                len(loader),
+                float(loss.detach()),
+            )
+            save_json(
+                output / "progress.json",
+                {
+                    "stage": "training_batch_completed",
+                    "dataset": dataset,
+                    "completed_epochs": epoch,
+                    "target_epochs": config.epochs,
+                    "current_epoch": epoch + 1,
+                    "completed_batches": index + 1,
+                    "batches_per_epoch": len(loader),
+                    "joint_loss": float(loss.detach()),
+                    "elapsed_epoch_seconds": time.perf_counter() - start,
+                    "device": device,
+                },
+            )
         final_loss = totals["loss"] / samples
         initial_loss = final_loss if initial_loss is None else initial_loss
         final_train_f1 = count_metrics(counts)["f1"]
+        if not overfit:
+            save_json(
+                output / "progress.json",
+                {
+                    "stage": "validation",
+                    "dataset": dataset,
+                    "completed_epochs": epoch,
+                    "target_epochs": config.epochs,
+                    "current_epoch": epoch + 1,
+                },
+            )
         scores, threshold = (
             (count_metrics(counts), 0.5) if overfit else validate(model, manifest, dataset, device, config.patch_size)
         )
@@ -244,6 +297,20 @@ def train(
         temp.replace(output / "latest.pt")
         if improved:
             torch.save(snapshot, output / "best.pt")
+        save_json(
+            output / "progress.json",
+            {
+                "stage": "epoch_checkpoint_saved",
+                "dataset": dataset,
+                "completed_epochs": epoch + 1,
+                "target_epochs": config.epochs,
+                "joint_loss": final_loss,
+                "train_micro_f1": final_train_f1,
+                "validation_micro_f1": scores["f1"] if not overfit else None,
+                "elapsed_epoch_seconds": record["elapsed_seconds"],
+                "device": device,
+            },
+        )
     report.update(
         {
             "completed_epochs": config.epochs,
@@ -270,4 +337,16 @@ def train(
         )
         save_json(gate, report)
     save_json(output / "summary.json", report)
+    save_json(
+        output / "progress.json",
+        {
+            "stage": "completed",
+            "dataset": dataset,
+            "completed_epochs": config.epochs,
+            "target_epochs": config.epochs,
+            "overfit": overfit,
+            "overfit_passed": report.get("passed"),
+            "device": device,
+        },
+    )
     return report

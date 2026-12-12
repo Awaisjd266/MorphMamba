@@ -28,6 +28,7 @@ checkpoints/
 release/archives/
 results/overlays/
 results/qualitative/
+results/metrics/**/image_*/
 logs/environment/
 logs/uploads/
 logs/inference/

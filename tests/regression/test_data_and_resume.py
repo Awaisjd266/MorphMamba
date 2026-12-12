@@ -97,5 +97,9 @@ def test_epoch_boundary_resume_matches_uninterrupted(tmp_path, monkeypatch):
     actual = torch.load(interrupted / "latest.pt", weights_only=True)
     assert actual["epoch"] == 2 and actual["train_config"] == asdict(config)
     assert actual["scheduler"] == expected["scheduler"]
+    uninterrupted_report = __import__("json").loads((uninterrupted / "summary.json").read_text())
+    resumed_report = __import__("json").loads((interrupted / "summary.json").read_text())
+    assert resumed_report["initial_loss"] == uninterrupted_report["initial_loss"]
+    assert resumed_report["passed"] == uninterrupted_report["passed"]
     for name, weight in expected["model"].items():
         torch.testing.assert_close(actual["model"][name], weight, rtol=0, atol=0)
