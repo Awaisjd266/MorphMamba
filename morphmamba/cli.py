@@ -42,12 +42,24 @@ def parser() -> argparse.ArgumentParser:
     )
     training.add_argument("--deadline-utc", help="Absolute ISO timestamp; pause between batches")
     training.add_argument(
+        "--initial-seed42",
+        action="store_true",
+        help="Initial full-data seed 42 run after matching full-size numerical verification",
+    )
+    training.add_argument(
+        "--validate-every", type=int, default=1, help="Complete validation at epoch 1, each N epochs and final epoch"
+    )
+    training.add_argument(
         "--early-stop-overfit", action="store_true", help="Stop the diagnostic once its unchanged loss/F1 criteria pass"
     )
     evaluation = sub.add_parser("evaluate", help="Full-resolution evaluation with source validation threshold")
     evaluation.add_argument("--manifest", type=Path, required=True)
     evaluation.add_argument("--dataset", choices=DATASETS, required=True)
     evaluation.add_argument("--split", choices=("val", "test"), default="test")
+    evaluation.add_argument("--resume-evaluation", action="store_true")
+    evaluation.add_argument(
+        "--no-prediction-export", action="store_true", help="Score every image while saving metrics only"
+    )
     evaluation.add_argument(
         "--oracle", action="store_true", help="Label optional test threshold sweeps as oracle analysis"
     )
@@ -108,6 +120,8 @@ def main() -> None:
             args.stop_after_epoch,
             args.deadline_utc,
             args.early_stop_overfit,
+            args.validate_every,
+            args.initial_seed42,
         )
     elif args.command == "evaluate":
         from morphmamba.evaluate import evaluate
@@ -122,6 +136,8 @@ def main() -> None:
             args.tile,
             args.threshold,
             args.oracle,
+            args.resume_evaluation,
+            not args.no_prediction_export,
         )
     else:
         from PIL import Image

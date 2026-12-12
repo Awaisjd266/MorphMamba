@@ -1,5 +1,7 @@
 """Generate held-out metrics, saved predictions and PR/confusion figures."""
 
+import hashlib
+import json
 import time
 from pathlib import Path
 
@@ -7,7 +9,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from morphmamba.datasets.data import load_manifest, read_mask, sha256
+from morphmamba.datasets.data import audit_manifest_cached, load_manifest, read_mask, sha256
 from morphmamba.inference.predict import export_prediction, load_checkpoint, predict_image
 from morphmamba.metrics.evaluation import Sweep, confusion, count_metrics, geometry_metrics
 from morphmamba.utils.reproducibility import save_json
@@ -23,22 +25,85 @@ def evaluate(
     tile: int = 512,
     threshold: float | None = None,
     oracle: bool = False,
+    resume_existing: bool = False,
+    export_images: bool = True,
 ) -> dict:
-    if output.exists():
+    if output.exists() and not resume_existing:
         raise FileExistsError("Choose a new evaluation output directory")
-    output.mkdir(parents=True)
+    output.mkdir(parents=True, exist_ok=resume_existing)
     model, metadata = load_checkpoint(checkpoint, device)
     threshold = float(metadata.get("threshold", 0.5)) if threshold is None else threshold
     rows = [r for r in load_manifest(manifest) if r["dataset"] == dataset and r["split"] == split]
     if not rows:
         raise ValueError("No evaluation examples")
+    audit = audit_manifest_cached(manifest, Path("cache/audits"))
+    content_hash = hashlib.sha256(
+        json.dumps([(row["image_sha256"], row["mask_sha256"]) for row in audit["annotations"]]).encode()
+    ).hexdigest()
+    identity = {
+        "checkpoint_sha256": sha256(checkpoint),
+        "manifest_sha256": sha256(manifest),
+        "dataset_content_sha256": content_hash,
+        "dataset": dataset,
+        "split": split,
+        "tile": tile,
+        "threshold": threshold,
+        "device": device,
+        "original_ids": [row["original_id"] for row in rows],
+        "oracle": oracle,
+        "export_images": export_images,
+    }
+    identity_path = output / "evaluation_identity.json"
+    if identity_path.exists():
+        if json.loads(identity_path.read_text()) != identity:
+            raise ValueError("Evaluation resume identity changed")
+        if (output / "metrics.json").exists():
+            existing = json.loads((output / "metrics.json").read_text())
+            if existing.get("images") == len(rows):
+                return existing
+    else:
+        save_json(identity_path, identity)
     total: np.ndarray = np.zeros(4, np.int64)
     sweep, per_image, latencies = Sweep(), [], []
+    partial_path = output / "partial.jsonl"
+    if partial_path.exists():
+        partial_records = []
+        lines = partial_path.read_text().splitlines()
+        for index, line in enumerate(lines):
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                if index != len(lines) - 1:
+                    raise
+                break
+            if record["metrics"]["original_id"] != rows[index]["original_id"]:
+                raise ValueError("Partial evaluation order changed")
+            partial_records.append(record)
+            total += np.asarray(record["counts"], dtype=np.int64)
+            sweep.counts += np.asarray(record["sweep_counts"], dtype=np.int64)
+            sweep.ois.append(record["ois"])
+            per_image.append(record["metrics"])
+            latencies.append(record["metrics"]["seconds"])
+        if len(partial_records) != len(lines):
+            partial_path.write_text("".join(json.dumps(record) + "\n" for record in partial_records))
     # Warmup is measured separately and excluded from latency statistics.
-    predict_image(model, Image.open(rows[0]["image_path"]), device, tile, min(64, tile // 4))
+    if not per_image:
+        predict_image(
+            model, Image.open(rows[0]["image_path"]), device, tile, min(64, tile // 4), include_morphology=False
+        )
     if device.startswith("cuda"):
         torch.cuda.reset_peak_memory_stats()
-    for index, row in enumerate(rows):
+    for index, row in enumerate(rows[len(per_image) :], start=len(per_image)):
+        save_json(
+            output / "progress.json",
+            {
+                "stage": "held_out_test",
+                "dataset": dataset,
+                "completed_images": index,
+                "total_images": len(rows),
+                "original_id": row["original_id"],
+            },
+        )
         image = Image.open(row["image_path"]).convert("RGB")
         mask = read_mask(
             Path(row["mask_path"]), row["foreground"], int(row["threshold"]) if row.get("threshold") else None
@@ -46,13 +111,14 @@ def evaluate(
         if device.startswith("cuda"):
             torch.cuda.synchronize()
         start = time.perf_counter()
-        prediction = predict_image(model, image, device, tile, min(64, tile // 4))
+        prediction = predict_image(model, image, device, tile, min(64, tile // 4), include_morphology=export_images)
         if device.startswith("cuda"):
             torch.cuda.synchronize()
         latencies.append(time.perf_counter() - start)
         binary = prediction["probability"] >= threshold
         counts = confusion(binary, mask)
         total += counts
+        previous_sweep = sweep.counts.copy()
         sweep.update(prediction["probability"], mask)
         per_image.append(
             {
@@ -63,7 +129,22 @@ def evaluate(
                 "brier_score": float(np.mean((prediction["probability"] - mask) ** 2)),
             }
         )
-        export_prediction(image, prediction, output / f"image_{index:04d}", threshold, metadata)
+        if export_images:
+            image_output = output / f"image_{index:04d}"
+            if not image_output.exists():
+                export_prediction(image, prediction, image_output, threshold, metadata)
+        with partial_path.open("a", encoding="utf-8") as handle:
+            handle.write(
+                json.dumps(
+                    {
+                        "metrics": per_image[-1],
+                        "counts": counts.tolist(),
+                        "sweep_counts": (sweep.counts - previous_sweep).tolist(),
+                        "ois": sweep.ois[-1],
+                    }
+                )
+                + "\n"
+            )
     curves = sweep.results(oracle=oracle)
     report = {
         "dataset": dataset,
@@ -91,6 +172,8 @@ def evaluate(
         "flops": None,
         "flops_status": "NOT MEASURED; recurrence, scan/indexing need explicit accounting",
         "per_image": per_image,
+        "resumable_evaluation": True,
+        "prediction_exports": export_images,
     }
     if oracle:
         report["oracle_ods_pixel_micro_f1_101_grid"] = curves["best_micro_f1"]
@@ -119,4 +202,8 @@ def evaluate(
     fig.tight_layout()
     fig.savefig(output / "evaluation.png", dpi=160)
     plt.close(fig)
+    save_json(
+        output / "progress.json",
+        {"stage": "completed", "dataset": dataset, "completed_images": len(rows), "total_images": len(rows)},
+    )
     return report

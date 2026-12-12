@@ -15,14 +15,33 @@ from torch.nn import functional as F
 from morphmamba.models.network import ModelConfig, MorphMamba
 
 
-def load_checkpoint(path: Path, device: str = "cpu") -> tuple[MorphMamba, dict]:
+def load_checkpoint(path: Path, device: str = "cpu") -> tuple[nn.Module, dict]:
     # weights_only avoids arbitrary pickle execution from user-supplied checkpoint files.
     snapshot = torch.load(path, map_location="cpu", weights_only=True)
-    model = MorphMamba(ModelConfig(**snapshot["model_config"]))
+    if "model_id" in snapshot:
+        from morphmamba.models.baselines import build_baseline
+
+        model = build_baseline(snapshot["model_id"], initialize_pretrained=False)
+    else:
+        model = MorphMamba(ModelConfig(**snapshot["model_config"]))
     model.load_state_dict(snapshot["model"])
     model.to(device).eval()
     torch.set_num_threads(int(os.environ.get("MORPHMAMBA_THREADS", "4")))
-    return model, {k: snapshot[k] for k in ("epoch", "dataset", "seed", "threshold", "status") if k in snapshot}
+    return model, {
+        k: snapshot[k]
+        for k in (
+            "epoch",
+            "dataset",
+            "seed",
+            "threshold",
+            "status",
+            "model_id",
+            "model_spec",
+            "model_config",
+            "validation_every",
+        )
+        if k in snapshot
+    }
 
 
 def positions(length: int, tile: int, stride: int) -> list[int]:
@@ -31,14 +50,19 @@ def positions(length: int, tile: int, stride: int) -> list[int]:
 
 @torch.inference_mode()
 def predict_image(
-    model: nn.Module, image: Image.Image, device: str = "cpu", tile: int = 512, overlap: int = 64
+    model: nn.Module,
+    image: Image.Image,
+    device: str = "cpu",
+    tile: int = 512,
+    overlap: int = 64,
+    include_morphology: bool = True,
 ) -> dict[str, np.ndarray]:
     if tile < 32 or not 0 <= overlap < tile:
         raise ValueError("tile >=32 and 0 <= overlap < tile required")
     rgb = np.asarray(image.convert("RGB"))
     height, width = rgb.shape[:2]
     total = np.zeros((height, width), np.float32)
-    geometry = np.zeros((7, height, width), np.float32)
+    geometry = None
     normalizer = np.zeros((height, width), np.float32)
     window = np.outer(np.hanning(tile), np.hanning(tile)).astype(np.float32).clip(1e-3)
     model.eval()
@@ -50,18 +74,25 @@ def predict_image(
             tensor = F.pad(tensor, (0, tile - w, 0, tile - h))
             output = model(tensor, eta=1.0)
             probability = output["logits"].sigmoid()[0, 0, :h, :w].cpu().numpy()
-            morph = (
-                F.interpolate(output["morphology"], size=(tile, tile), mode="bilinear", align_corners=False)[
-                    0, :, :h, :w
-                ]
-                .cpu()
-                .numpy()
-            )
+            if include_morphology and "morphology" in output:
+                if geometry is None:
+                    geometry = np.zeros((7, height, width), np.float32)
+                morph = (
+                    F.interpolate(output["morphology"], size=(tile, tile), mode="bilinear", align_corners=False)[
+                        0, :, :h, :w
+                    ]
+                    .cpu()
+                    .numpy()
+                )
             weight = window[:h, :w]
             total[y : y + h, x : x + w] += probability * weight
-            geometry[:, y : y + h, x : x + w] += morph * weight
+            if geometry is not None:
+                geometry[:, y : y + h, x : x + w] += morph * weight
             normalizer[y : y + h, x : x + w] += weight
-    return {"probability": total / normalizer, "morphology": geometry / normalizer[None]}
+    result = {"probability": total / normalizer}
+    if geometry is not None:
+        result["morphology"] = geometry / normalizer[None]
+    return result
 
 
 def overlay_image(image: Image.Image, mask: np.ndarray) -> Image.Image:
@@ -76,7 +107,8 @@ def export_prediction(image: Image.Image, prediction: dict, output: Path, thresh
     Image.fromarray(mask.astype(np.uint8) * 255).save(output / "mask.png")
     Image.fromarray((prediction["probability"] * 65535).astype(np.uint16)).save(output / "probability.png")
     overlay_image(image, mask).save(output / "overlay.png")
-    np.savez_compressed(output / "morphology.npz", geometry=prediction["morphology"])
+    if "morphology" in prediction:
+        np.savez_compressed(output / "morphology.npz", geometry=prediction["morphology"])
     (output / "metadata.json").write_text(
         json.dumps(
             {

@@ -15,7 +15,7 @@ import torch
 from PIL import Image
 from torch.utils.data import DataLoader, Subset
 
-from morphmamba.datasets.data import CrackDataset, audit_manifest, load_manifest, read_mask, sha256
+from morphmamba.datasets.data import CrackDataset, audit_manifest_cached, load_manifest, read_mask, sha256
 from morphmamba.inference.predict import predict_image
 from morphmamba.metrics.evaluation import Sweep, confusion, count_metrics
 from morphmamba.models.network import ModelConfig, MorphMamba
@@ -53,14 +53,16 @@ def learning_rate_factor(epoch: int, config: TrainConfig) -> float:
     return 0.5 * (1 + math.cos(math.pi * phase))
 
 
-def validate(model: MorphMamba, manifest: Path, dataset: str, device: str, tile: int) -> tuple[dict, float]:
+def validate(model: torch.nn.Module, manifest: Path, dataset: str, device: str, tile: int) -> tuple[dict, float]:
     model.eval()
     sweep = Sweep()
     rows = [row for row in load_manifest(manifest) if row["split"] == "val" and row["dataset"] == dataset]
     if not rows:
         raise ValueError("Validation set is required and must be distinct from training")
     for row in rows:
-        prediction = predict_image(model, Image.open(row["image_path"]), device, tile, min(64, tile // 4))
+        prediction = predict_image(
+            model, Image.open(row["image_path"]), device, tile, min(64, tile // 4), include_morphology=False
+        )
         mask = read_mask(
             Path(row["mask_path"]), row["foreground"], int(row["threshold"]) if row.get("threshold") else None
         )
@@ -84,8 +86,12 @@ def train(
     stop_after_epoch: int | None = None,
     deadline_utc: str | None = None,
     early_stop_overfit: bool = False,
+    validate_every: int = 1,
+    initial_seed42: bool = False,
 ) -> dict:
-    audit = audit_manifest(manifest)
+    if validate_every < 1:
+        raise ValueError("Validation interval must be positive")
+    audit = audit_manifest_cached(manifest, Path("cache/audits"))
     if device.startswith("cuda") and not torch.cuda.is_available():
         raise ValueError("CUDA requested but unavailable; select --device cpu")
     if config.amp != "off" and (
@@ -115,12 +121,13 @@ def train(
             "activation_checkpointing": os.environ.get("MORPHMAMBA_CHECKPOINT", "on"),
             "cpu_threads": torch.get_num_threads(),
             "deadline_utc": deadline_utc,
+            "validation_every": validate_every,
         },
     }
     if dry_run:
         return report
     gate = output.parent / f"{dataset}_overfit.json"
-    if not overfit:
+    if not overfit and not initial_seed42:
         gate_info = json.loads(gate.read_text()) if gate.exists() else {}
         if (
             not gate_info.get("passed")
@@ -129,6 +136,16 @@ def train(
             or gate_info.get("manifest_sha256") != audit["manifest_sha256"]
         ):
             raise ValueError(f"Run --overfit with the same model, patch size and manifest first: {gate}")
+    if not overfit and initial_seed42:
+        verification = Path(f"reports/verification/comparison_models/{model_config.variant}_{device}_512.json")
+        checked = json.loads(verification.read_text()) if verification.exists() else {}
+        if (
+            seed != 42
+            or not checked.get("passed")
+            or checked.get("model_config") != json.loads(json.dumps(asdict(model_config)))
+        ):
+            raise ValueError("Initial seed-42 training requires matching full-size finite-gradient verification")
+        report["initial_seed42"] = True
     if output.exists() and any(output.iterdir()) and resume is None:
         raise FileExistsError("Output contains existing work. Use a new path or --resume.")
     output.mkdir(parents=True, exist_ok=True)
@@ -282,7 +299,8 @@ def train(
         final_loss = totals["loss"] / samples
         initial_loss = final_loss if initial_loss is None else initial_loss
         final_train_f1 = count_metrics(counts)["f1"]
-        if not overfit:
+        validation_due = not overfit and (epoch == 0 or (epoch + 1) % validate_every == 0 or epoch + 1 == config.epochs)
+        if validation_due:
             save_json(
                 output / "progress.json",
                 {
@@ -293,11 +311,15 @@ def train(
                     "current_epoch": epoch + 1,
                 },
             )
-        scores, threshold = (
-            (count_metrics(counts), 0.5) if overfit else validate(model, manifest, dataset, device, config.patch_size)
-        )
-        improved = scores["f1"] > best
-        best = max(best, scores["f1"])
+        if overfit:
+            scores, threshold = count_metrics(counts), 0.5
+        elif validation_due:
+            scores, threshold = validate(model, manifest, dataset, device, config.patch_size)
+        else:
+            scores = None
+        improved = scores is not None and scores["f1"] > best
+        if scores is not None:
+            best = max(best, scores["f1"])
         lr_used = optimizer.param_groups[0]["lr"]
         scheduler.step()
         record = {
@@ -316,7 +338,11 @@ def train(
         with history_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, allow_nan=False) + "\n")
         LOGGER.info(
-            "epoch=%d loss=%.6f f1=%.6f elapsed=%.1fs", epoch + 1, final_loss, scores["f1"], record["elapsed_seconds"]
+            "epoch=%d loss=%.6f train_f1=%.6f elapsed=%.1fs",
+            epoch + 1,
+            final_loss,
+            final_train_f1,
+            record["elapsed_seconds"],
         )
         snapshot = {
             "model": model.state_dict(),
@@ -353,7 +379,7 @@ def train(
                 "target_epochs": config.epochs,
                 "joint_loss": final_loss,
                 "train_micro_f1": final_train_f1,
-                "validation_micro_f1": scores["f1"] if not overfit else None,
+                "validation_micro_f1": scores["f1"] if validation_due and scores is not None else None,
                 "elapsed_epoch_seconds": record["elapsed_seconds"],
                 "device": device,
             },

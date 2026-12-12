@@ -6,7 +6,7 @@ import subprocess
 import sys
 import uuid
 import zipfile
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -230,7 +230,31 @@ def datasets() -> None:
 
 def experiments() -> None:
     st.title("Training & experiment monitor")
-    full_run = json_file(ROOT / "reports/training/full_benchmark_status.json")
+    comparison = json_file(ROOT / "reports/training/model_comparison_status.json")
+    comparison_active = False
+    if comparison:
+        st.subheader("All-model comparison training")
+        st.write(f"Status: {comparison['status']} · {comparison['total_runs']} runs · seed 42 · target 150 epochs each")
+        st.caption(
+            "The three-hour limit was extended by the user. Models share audited splits and fixed comparison images; MorphMamba is the final image column."
+        )
+        if comparison.get("heartbeat_utc"):
+            comparison_active = (
+                comparison["status"] == "RUNNING"
+                and (datetime.now(timezone.utc) - datetime.fromisoformat(comparison["heartbeat_utc"])).total_seconds()
+                < 120
+            )
+        for lane, active in comparison.get("active", {}).items():
+            st.write(f"{lane}: {active['model_id']} · {active['dataset']} · {active['stage']}")
+            if active.get("output"):
+                st.json(json_file(ROOT / active["output"] / "progress.json"), expanded=False)
+        st.dataframe(pd.DataFrame(comparison.get("runs", [])), hide_index=True)
+        if comparison.get("errors") or comparison.get("export_errors"):
+            st.error("A comparison stage needs review. Completed checkpoints are preserved.")
+            st.json({"training": comparison.get("errors"), "images": comparison.get("export_errors")})
+        st.button("Refresh comparison progress")
+        st.divider()
+    full_run = {} if comparison else json_file(ROOT / "reports/training/full_benchmark_status.json")
     if full_run:
         st.subheader("Full MorphMamba benchmark workflow")
         st.write(f"Status: {full_run.get('status')} · 7,618,069 parameters · 512×512 · FP32")
@@ -275,7 +299,11 @@ def experiments() -> None:
     )
     job = st.session_state.get("training_job")
     running = bool(job and job["process"].poll() is None)
-    if st.button("Launch training", disabled=running, type="primary"):
+    if comparison_active:
+        st.info(
+            "The comparison supervisor is using the local training devices. Manual launch becomes available when that run stops."
+        )
+    if st.button("Launch training", disabled=running or comparison_active, type="primary"):
         output = resume.parent if resume else ROOT / "experiments" / dataset / f"seed{seed}_{uuid.uuid4().hex[:8]}"
         log_path = ROOT / "logs/training" / f"{output.name}.log"
         command = [
@@ -322,18 +350,45 @@ def experiments() -> None:
             process.terminate()
             st.warning("Stop requested. The last completed epoch checkpoint can be resumed.")
         st.button("Refresh job status")
-    histories = sorted((ROOT / "experiments").rglob("epochs.jsonl"))
+    histories = sorted([*(ROOT / "experiments").rglob("epochs.jsonl"), *(ROOT / "checkpoints").rglob("epochs.jsonl")])
     if histories:
         chosen = st.selectbox("Epoch log", histories, format_func=lambda p: str(p.relative_to(ROOT)))
         frame = pd.read_json(chosen, lines=True)
-        st.line_chart(frame.set_index("epoch")[["loss", "seg", "morph", "boundary", "skeleton", "topology"]])
+        columns = [
+            name
+            for name in ("loss", "seg", "morph", "boundary", "skeleton", "topology", "seg_bce_dice")
+            if name in frame
+        ]
+        st.line_chart(frame.set_index("epoch")[columns])
         st.dataframe(frame, hide_index=True)
 
 
 def results() -> None:
     st.title("Results hub")
+    comparison = json_file(ROOT / "reports/training/model_comparison_status.json")
+    if comparison:
+        st.subheader("All models: training and held-out evaluation")
+        frame = pd.DataFrame(comparison.get("runs", []))
+        st.dataframe(frame, hide_index=True)
+        st.download_button("Download current all-model progress", frame.to_csv(index=False), "all_model_progress.csv")
+        st.subheader("Same test images, MorphMamba last")
+        group = st.selectbox(
+            "Comparison figure",
+            ["available_models", "published_baselines", "ablations", "all_models"],
+            format_func=lambda value: value.replace("_", " ").title(),
+        )
+        st.caption(
+            "Figures identify completed training epochs. Pending columns have no predictions. Interim figures are not completed benchmark results."
+        )
+        for dataset in ("CRACK500", "DeepCrack537", "CFD"):
+            preview = ROOT / f"results/qualitative/model_comparisons/{dataset}/{group}_comparison.png"
+            with st.expander(dataset, expanded=True):
+                if preview.exists():
+                    st.image(str(preview))
+                else:
+                    st.info(f"{dataset}: waiting for a complete full-data epoch and its prediction export.")
     pending = ROOT / "results/tables/full_morphmamba_test_comparison.csv"
-    if pending.exists():
+    if pending.exists() and not comparison:
         st.subheader("Full MorphMamba: held-out test results")
         st.dataframe(pd.read_csv(pending), hide_index=True)
     paths = sorted((ROOT / "results").rglob("metrics.json"))
@@ -345,6 +400,10 @@ def results() -> None:
         report = json_file(path)
         summaries.append(
             {
+                "model": report["checkpoint_metadata"].get(
+                    "model_id",
+                    "MorphMamba " + report["checkpoint_metadata"].get("model_config", {}).get("variant", "full"),
+                ),
                 "dataset": report["dataset"],
                 "split": report["split"],
                 "images": report["images"],

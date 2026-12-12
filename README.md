@@ -233,11 +233,46 @@ All local code, datasets, logs, weights and results are saved beneath `C:\Users\
 
 ## Results and limitations
 
+### Locally trained model comparisons
+
+The active comparison workflow covers seven external baselines and the six MorphMamba variants on the same audited CFD, DeepCrack537 and CRACK500 manifests: **39 independent seed-42 runs**. The initial plan is 150 epochs per run, FP32, original-scale 512-pixel crops/padding, AdamW 1e-4 with five warm-up epochs, cosine decay, effective batch eight with microbatch one, and gradient clipping at one. Every training row is visited in each complete epoch. Whole-image validation runs at epoch one, every five epochs, and epoch 150; its threshold/checkpoint selection never uses test labels. Remaining seeds and cross-domain experiments are not claimed as completed.
+
+| Model used locally | Total parameters | Gradient-connected parameters |
+|---|---:|---:|
+| U-Net, base width 64, transposed-convolution decoder | 31,037,633 | 31,037,633 |
+| HRNetV2-W32 | 29,537,857 | 29,537,857 |
+| SegFormer-B2, decoder width 768 | 27,347,393 | 27,347,393 |
+| DeepCrack-Zou, five side heads and fused head | 30,905,011 | 30,905,011 |
+| Crackmer, current author-uploaded source | 5,633,600 | 5,628,800 |
+| DeepLabV3+ with ResNet-50, stride 16 | 39,756,705 | 39,756,705 |
+| SECrackSeg, explicitly labeled paper reconstruction | 223,489,496 | 11,340,200 |
+
+Six baselines start from random initialization. SECrackSeg uses the official original SAM2 Hiera-L foundation checkpoint with a frozen encoder and trainable 64-wide adapters/decoder. An author implementation of SECrackSeg was not located during setup: this reconstruction implements the paper's five dilation rates, hybrid upsampling, Laplacian/channel/spatial edge attention and three supervised heads. The decoder width, attention reduction, spatial kernel, weighted-loss pooling kernel and interpolation settings are explicit reconstruction choices recorded in `configs/baselines/registry.json`. It is not presented as an exact author-code reproduction. Sources: [SECrackSeg paper](https://doi.org/10.3390/s25092642), [official SAM2](https://github.com/facebookresearch/sam2).
+
+Other upstream sources and exact revisions are pinned in that registry: [U-Net](https://github.com/milesial/Pytorch-UNet), [HRNet](https://github.com/HRNet/HRNet-Semantic-Segmentation), [SegFormer implementation](https://github.com/huggingface/transformers), [DeepCrack-Zou](https://github.com/qinnzou/DeepCrack), [Crackmer](https://github.com/zZhiG/crackmer), [DeepLabV3+](https://github.com/VainF/DeepLabV3Plus-Pytorch). These configurations have different parameter budgets and differ from some published reference-table configurations; published scores are never substituted for their local results. In particular, current Crackmer source is about 5.63M parameters, not the 9.63M reference-table version. Its `c2_3` reuses `conv2_2`, leaving the registered `conv2_3` inactive; the upstream forward graph is preserved and the 4,800 inactive parameters are disclosed. Shared normalization module identities are preserved. Only a singleton `N*H*W=1` batch-normalization input falls back to running statistics; other BN behavior is unchanged. DeepCrack's memory-heavy fusion operations use exact activation recomputation on CUDA; CPU executes them directly.
+
+Baseline training uses BCE+Dice, averaged across auxiliary logits for DeepCrack. SECrackSeg uses its three weighted BCE/IoU objectives. MorphMamba retains its complete joint objective. Joint loss magnitudes are therefore not comparable across these methods; compare the held-out segmentation metrics and masks under the recorded protocol.
+
+Set up optional dependencies/upstream sources before launching:
+
+```powershell
+.\scripts\powershell\11_setup_baselines.ps1
+.\scripts\powershell\10_train_comparisons.ps1
+```
+
+Setup checks out pinned source revisions and verifies the official SAM2 checkpoint SHA256. Upstream checkouts, foundation weights, dataset images and derived images stay local and retain their respective terms; they are excluded from the MIT code archive. The initial seed-42 benchmark may start after a matching full-size finite-gradient check using `--initial-seed42`. This does not label a two-crop diagnostic as passing; the ordinary CLI gate remains available and additional seeds are pending diagnostic/seed-42 review.
+
+The supervisor runs one CPU training lane, one GPU lane, and a one-thread CPU preview exporter, with no three-hour deadline after the user's explicit extension. Full model sizes and dataset manifests are unchanged. Measured device checks select CPU when a model would overcommit dedicated GPU memory. Epoch-boundary optimizer/scheduler/RNG resume and per-image evaluation resume preserve completed work. Content audits are cached only while manifest bytes and all image/mask sizes and mtimes remain unchanged; any change triggers a full audit. Training masks are identical when unused geometry-target generation is omitted for baselines.
+
+Live status is `reports/training/model_comparison_status.json`, with all losses/progress in `results/tables/all_model_comparison_progress.csv` and per-run logs under `logs/training/comparisons/`. The Streamlit Experiments/Results pages show this workflow. The 150-epoch plan is a long workstation job, not an instantaneous result; full scores remain pending until complete held-out evaluation. A failed stage produces REVIEW_REQUIRED with saved logs/checkpoints.
+
+`configs/evaluation/comparison_cases.json` fixes the same first two held-out originals from each dataset for every model. After each complete full-data training epoch, real predictions are exported with their validation-selected thresholds. `results/qualitative/model_comparisons/<dataset>/` contains all-model, baseline, ablation and available-model figures, always with Full MorphMamba last. Pending columns are explicitly marked; diagnostic weights are excluded. Interim figures show the actual completed epoch counts. Final evaluation scores every held-out original at full resolution, while metrics-only export avoids unnecessary large geometry archives. No test-selected threshold or best-looking test-example selection is used.
+
 For real qualitative previews from the current full-size checkpoints, run `python scripts/python/export_full_model_previews.py --samples 2 --threads 2`. It snapshots each dataset's latest checkpoint, takes the first held-out manifest images without selecting by prediction quality, and processes their complete original resolution with 512-pixel tiles. Input, ground truth, predicted mask, probability and color-coded errors remain local under `results/qualitative/full_model_previews/`. The figures identify the checkpoint epoch and diagnostic/full-data phase. These selected images are not a completed test benchmark. Missing baseline and variant predictions are recorded as unavailable; no substitute or fabricated outputs are drawn.
 
 | Experiment | Epochs / metrics status |
 |---|---|
-| Full 150-epoch per-dataset runs | NOT RUN |
+| Full 150-epoch per-dataset runs | IN PROGRESS, seed 42; see live comparison status |
 | Seeds 123 and 2026 | NOT RUN |
 | Full benchmark F1 / IoU / precision / recall | N/A — NOT RUN |
 | 3×3 cross-domain matrix | NOT RUN |
@@ -246,7 +281,7 @@ For real qualitative previews from the current full-size checkpoints, run `pytho
 
 The checkpoint files stay local. Aggregate real smoke loss curves are under [results/curves](results/curves). They describe overfitting two crops, not held-out accuracy. Data galleries and qualitative exports remain local because dataset redistribution permission is not established. A numerical backward pass does not establish efficacy or manuscript reproduction.
 
-Outstanding research work includes manual provenance/near-duplicate review, full-width overfit checks, complete benchmark training, validation-only model selection, held-out failure galleries, controlled external baselines, measured GFLOPs, full AMP verification, and a work-efficient kernel with output/gradient parity. Runtime of the portable scan limits large-scale experimentation on this workstation.
+Outstanding research work includes manual provenance/near-duplicate review, completing benchmark training/evaluation and remaining seeds, measured GFLOPs, and full AMP verification. CPU scan output/gradient parity and local baseline plumbing are verified; their complete benchmark accuracy remains pending. Runtime limits large-scale experimentation on this workstation.
 
 Troubleshooting: use the project Python rather than another system interpreter; preserve an existing output directory and use `--resume`; run the data audit before training; explicit mask thresholds are needed for antialiased labels; choose CPU if CUDA is unavailable; choose a smaller declared microbatch if VRAM is insufficient. Dataset downloads requiring authentication fail with a visible error rather than substituting synthetic data.
 

@@ -1,0 +1,208 @@
+"""Generate matched-image figures from real full-data training checkpoints.
+
+Every baseline/ablation column precedes Full MorphMamba. Missing predictions are
+explicitly pending. The case manifest is fixed before training outcomes are seen.
+"""
+
+import argparse
+import json
+import os
+import shutil
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+from filelock import FileLock
+from PIL import Image
+
+from morphmamba.datasets.data import load_manifest, sha256
+from morphmamba.inference.predict import load_checkpoint, predict_image
+from morphmamba.models.baselines import BASELINE_IDS, DISPLAY_NAMES
+from morphmamba.utils.reproducibility import save_json
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+ROOT = Path(__file__).resolve().parents[2]
+VARIANTS = ("cnn", "ssm", "plain", "generic", "morph")
+ORDER = (*BASELINE_IDS, *VARIANTS, "full")
+
+
+def training_output(model_id, dataset):
+    if model_id in BASELINE_IDS:
+        return ROOT / f"checkpoints/baselines/{model_id}/{dataset}/full_seed42"
+    if model_id == "full":
+        return ROOT / f"checkpoints/{dataset}/full_seed42"
+    return ROOT / f"checkpoints/ablations/{model_id}/{dataset}/full_seed42"
+
+
+def resolve_cases(rows, cases, dataset):
+    """Original IDs can identify groups of different test images."""
+    matches = []
+    for case in cases:
+        matching = [
+            row
+            for row in rows
+            if row["dataset"] == dataset
+            and row["split"] == "test"
+            and row["original_id"] == case["original_id"]
+            and sha256(Path(row["image_path"])) == case["image_sha256"]
+            and sha256(Path(row["mask_path"])) == case["mask_sha256"]
+        ]
+        if not matching:
+            raise ValueError(f"No unchanged test image and mask match {dataset}/{case['original_id']}")
+        matches.append(matching[0])
+    return matches
+
+
+def render(dataset, cases):
+    directory = ROOT / f"results/qualitative/model_comparisons/{dataset}"
+    names = {**DISPLAY_NAMES, **{key: f"MorphMamba {key}" for key in VARIANTS}, "full": "Full MorphMamba (ours)"}
+    available = [name for name in ORDER if name == "full" or (directory / name / "prediction_source.json").exists()]
+    groups = {
+        "all_models": list(ORDER),
+        "published_baselines": [*BASELINE_IDS, "full"],
+        "ablations": [*VARIANTS, "full"],
+        "available_models": available,
+    }
+    for group, models in groups.items():
+        if not models:
+            continue
+        columns = len(models) + 2
+        aspect = [case["height"] / case["width"] for case in cases]
+        heights = [2.4 * value + 0.4 for value in aspect]
+        height = sum(heights) + 1.1
+        fig, axes = plt.subplots(
+            len(cases), columns, figsize=(2.6 * columns, height), squeeze=False, gridspec_kw={"height_ratios": heights}
+        )
+        complete = True
+        for row, case in enumerate(cases):
+            for col, filename in ((0, "input.png"), (1, "ground_truth.png")):
+                axes[row, col].imshow(
+                    Image.open(directory / f"case_{row + 1:02d}" / filename), cmap="gray", vmin=0, vmax=255
+                )
+                axes[row, col].set_title(
+                    f"Input\n{case.get('image_name', case['original_id'])}" if col == 0 else "Ground truth", fontsize=10
+                )
+            for col, model_id in enumerate(models, start=2):
+                model_dir = directory / model_id
+                meta_path = model_dir / "prediction_source.json"
+                if meta_path.exists():
+                    meta = json.loads(meta_path.read_text())
+                    axes[row, col].imshow(
+                        Image.open(model_dir / f"case_{row + 1:02d}_mask.png"), cmap="gray", vmin=0, vmax=255
+                    )
+                    label = f"{names[model_id]}\ntrain {meta['completed_training_epochs']}/150; best {meta['checkpoint_epoch']}"
+                    complete = complete and meta["completed_training_epochs"] >= 150
+                else:
+                    axes[row, col].set_facecolor("#eeeeee")
+                    axes[row, col].text(
+                        0.5, 0.5, "PENDING TRAINING\nNo prediction available", ha="center", va="center", fontsize=10
+                    )
+                    label, complete = names[model_id], False
+                axes[row, col].set_title(label, fontsize=9, color="#125a23" if model_id == "full" else "black")
+            for ax in axes[row]:
+                ax.set_xticks([])
+                ax.set_yticks([])
+                for spine in ax.spines.values():
+                    spine.set_visible(False)
+        status = "150-EPOCH TRAINING COMPLETE" if complete else "PROVISIONAL — TRAINING INCOMPLETE"
+        fig.suptitle(f"{dataset}: same held-out images | {status} | MorphMamba last", fontsize=13, y=1 - 0.05 / height)
+        fig.text(
+            0.5,
+            0.22 / height,
+            "Original-resolution inference, 512-pixel tiles; thresholds selected on validation only. Selected examples, not aggregate test accuracy.",
+            ha="center",
+            fontsize=10,
+        )
+        fig.subplots_adjust(
+            left=0.008, right=0.992, top=1 - 0.75 / height, bottom=0.65 / height, wspace=0.07, hspace=0.28
+        )
+        target = directory / f"{group}_comparison.png"
+        temporary = directory / f"{group}_comparison.pending.png"
+        fig.savefig(temporary, dpi=150, facecolor="white")
+        plt.close(fig)
+        temporary.replace(target)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=ORDER, required=True)
+    parser.add_argument("--dataset", choices=("CFD", "DeepCrack537", "CRACK500"), required=True)
+    parser.add_argument("--threads", type=int, default=1)
+    args = parser.parse_args()
+    os.chdir(ROOT)
+    os.environ.update(
+        MORPHMAMBA_SCAN_BACKEND="numba",
+        MORPHMAMBA_THREADS=str(args.threads),
+        NUMBA_CACHE_DIR=str(ROOT / ".cache/numba"),
+    )
+    cases = json.loads((ROOT / "configs/evaluation/comparison_cases.json").read_text())[args.dataset]
+    rows = resolve_cases(load_manifest(ROOT / f"data/manifests/{args.dataset}.csv"), cases, args.dataset)
+    cases = [dict(case, image_name=Path(row["image_path"]).name) for case, row in zip(cases, rows, strict=True)]
+    directory = ROOT / f"results/qualitative/model_comparisons/{args.dataset}"
+    directory.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(directory / ".export.lock")):
+        export(args.model, args.dataset, directory, rows, cases)
+
+
+def export(model_id, dataset, directory, rows, cases):
+    from morphmamba.datasets.data import read_mask
+
+    for index, row in enumerate(rows):
+        sample = directory / f"case_{index + 1:02d}"
+        sample.mkdir(exist_ok=True)
+        Image.open(row["image_path"]).convert("RGB").save(sample / "input.png")
+        truth = read_mask(
+            Path(row["mask_path"]), row["foreground"], int(row["threshold"]) if row.get("threshold") else None
+        )
+        Image.fromarray(truth.astype(np.uint8) * 255).save(sample / "ground_truth.png")
+    training = training_output(model_id, dataset)
+    summary = json.loads((training / "summary.json").read_text())
+    if summary.get("completed_epochs", 0) < 1:
+        raise ValueError("A complete full-data epoch is required; diagnostic checkpoints are excluded")
+    checkpoint = training / "best.pt"
+    digest = sha256(checkpoint)
+    model_dir = directory / model_id
+    model_dir.mkdir(exist_ok=True)
+    meta_path = model_dir / "prediction_source.json"
+    previous = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    case_hashes = [case["image_sha256"] for case in cases]
+    if previous.get("checkpoint_sha256") != digest or previous.get("case_image_sha256") not in (None, case_hashes):
+        snapshot = ROOT / f".cache/comparison_snapshots/full_data/{model_id}_{dataset}.pt"
+        snapshot.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(checkpoint, snapshot)
+        if sha256(snapshot) != digest:
+            raise ValueError("Checkpoint changed during preview snapshot")
+        model, metadata = load_checkpoint(snapshot, "cpu")
+        threshold = float(metadata["threshold"])
+        for index, case in enumerate(cases):
+            image = Image.open(directory / f"case_{index + 1:02d}/input.png").convert("RGB")
+            probability = predict_image(model, image, "cpu", 512, 64, include_morphology=False)["probability"]
+            if not np.isfinite(probability).all():
+                raise ValueError("Non-finite model prediction")
+            Image.fromarray((probability >= threshold).astype(np.uint8) * 255).save(
+                model_dir / f"case_{index + 1:02d}_mask.png"
+            )
+            Image.fromarray((probability * 65535).round().astype(np.uint16)).save(
+                model_dir / f"case_{index + 1:02d}_probability.png"
+            )
+        previous = {
+            "model_id": model_id,
+            "dataset": dataset,
+            "checkpoint_sha256": digest,
+            "checkpoint_epoch": metadata["epoch"],
+            "threshold": threshold,
+            "case_ids": [case["original_id"] for case in cases],
+            "scope": "full-data training checkpoint; fixed selected held-out examples",
+        }
+    previous["completed_training_epochs"] = summary["completed_epochs"]
+    previous["case_image_sha256"] = case_hashes
+    previous["case_image_names"] = [case["image_name"] for case in cases]
+    save_json(meta_path, previous)
+    render(dataset, cases)
+    print(json.dumps(previous), flush=True)
+
+
+if __name__ == "__main__":
+    main()

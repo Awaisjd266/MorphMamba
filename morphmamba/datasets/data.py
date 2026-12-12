@@ -2,11 +2,13 @@
 
 import csv
 import hashlib
+import json
 import random
 from pathlib import Path
 
 import numpy as np
 import torch
+from filelock import FileLock
 from PIL import Image, ImageOps
 from torch.utils.data import Dataset
 
@@ -110,6 +112,48 @@ def audit_manifest(path: Path) -> dict:
     }
 
 
+def _audit_manifest_cached_locked(path: Path, cache_directory: Path) -> dict:
+    """Reuse a full content audit only while every file's size/mtime is unchanged.
+
+    Manifest bytes are hashed every time. Image/mask hashes remain those of the
+    full audit; any stat change forces fresh content/dimension/leakage checks.
+    """
+
+    def signature():
+        rows = load_manifest(path)
+        stats = []
+        for row in rows:
+            for field in ("image_path", "mask_path"):
+                file = Path(row[field])
+                info = file.stat()
+                stats.append((str(file), info.st_size, info.st_mtime_ns))
+        return hashlib.sha256(json.dumps([sha256(path), stats]).encode()).hexdigest()
+
+    before = signature()
+    cache_directory.mkdir(parents=True, exist_ok=True)
+    cache = cache_directory / f"{sha256(path)}.json"
+    if cache.exists():
+        try:
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            if saved["signature"] == before:
+                return saved["audit"]
+        except (ValueError, KeyError):
+            pass
+    audit = audit_manifest(path)
+    if signature() != before:
+        raise RuntimeError("Dataset files changed during the content audit")
+    temporary = cache.with_suffix(".pending.json")
+    temporary.write_text(json.dumps({"signature": before, "audit": audit}), encoding="utf-8")
+    temporary.replace(cache)
+    return audit
+
+
+def audit_manifest_cached(path: Path, cache_directory: Path) -> dict:
+    cache_directory.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(cache_directory / f"{sha256(path)}.lock")):
+        return _audit_manifest_cached_locked(path, cache_directory)
+
+
 class CrackDataset(Dataset):
     def __init__(
         self,
@@ -119,6 +163,7 @@ class CrackDataset(Dataset):
         augment: bool = True,
         dataset: str | None = None,
         foreground_crop: bool = False,
+        include_geometry: bool = True,
     ) -> None:
         self.rows = [
             r for r in load_manifest(manifest) if r["split"] == split and (dataset is None or r["dataset"] == dataset)
@@ -127,6 +172,7 @@ class CrackDataset(Dataset):
             raise ValueError(f"No {split} examples found")
         self.patch_size, self.augment = patch_size, augment
         self.foreground_crop = foreground_crop
+        self.include_geometry = include_geometry
 
     def __len__(self) -> int:
         return len(self.rows)
@@ -168,7 +214,7 @@ class CrackDataset(Dataset):
             if rotation is not None:
                 image, mask = image.transpose(rotation), mask.transpose(rotation)
         binary = np.asarray(mask) > 0
-        targets = morphology_targets(binary)
+        targets = morphology_targets(binary) if self.include_geometry else {}
         return {
             "image": torch.from_numpy(np.asarray(image).copy()).permute(2, 0, 1).float() / 255,
             "mask": torch.from_numpy(binary.astype(np.float32)[None]),
