@@ -37,6 +37,13 @@ def parser() -> argparse.ArgumentParser:
     training.add_argument("--dry-run", action="store_true")
     training.add_argument("--workers", type=int)
     training.add_argument("--overfit", action="store_true")
+    training.add_argument(
+        "--stop-after-epoch", type=int, help="Pause after this complete epoch; preserve the configured schedule"
+    )
+    training.add_argument("--deadline-utc", help="Absolute ISO timestamp; pause between batches")
+    training.add_argument(
+        "--early-stop-overfit", action="store_true", help="Stop the diagnostic once its unchanged loss/F1 criteria pass"
+    )
     evaluation = sub.add_parser("evaluate", help="Full-resolution evaluation with source validation threshold")
     evaluation.add_argument("--manifest", type=Path, required=True)
     evaluation.add_argument("--dataset", choices=DATASETS, required=True)
@@ -98,6 +105,9 @@ def main() -> None:
             args.resume,
             args.overfit,
             args.dry_run,
+            args.stop_after_epoch,
+            args.deadline_utc,
+            args.early_stop_overfit,
         )
     elif args.command == "evaluate":
         from morphmamba.evaluate import evaluate

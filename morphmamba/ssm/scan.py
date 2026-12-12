@@ -6,6 +6,7 @@ work. This portable implementation is a reference, not a fused CUDA kernel.
 """
 
 import math
+import os
 from functools import lru_cache
 
 import torch
@@ -60,6 +61,10 @@ def discrepancy(g: Tensor, angles: Tensor) -> Tensor:
 
 def affine_scan(alpha: Tensor, forcing: Tensor, initial: Tensor, parallel: bool = True) -> Tensor:
     """Inclusive scan of h[t]=alpha[t]*h[t-1]+forcing[t], time dimension 1."""
+    if parallel and alpha.device.type == "cpu" and os.environ.get("MORPHMAMBA_SCAN_BACKEND") == "numba":
+        from morphmamba.ssm.cpu_scan import affine_scan_cpu
+
+        return affine_scan_cpu(alpha, forcing, initial)
     if not parallel:
         state, outputs = initial, []
         for a, b in zip(alpha.unbind(1), forcing.unbind(1)):
@@ -149,18 +154,23 @@ class SelectiveSSM(nn.Module):
                     rho = torch.exp(-eta * F.softplus(self.gamma.float()) * mismatch[..., None].float())
                 state = xx.new_zeros((batch * lines, channels, self.state_dim), dtype=torch.float32)
                 ys = []
-                for pos in range(0, length, self.chunk_size):
+                chunk_size = self.chunk_size
+                for pos in range(0, length, chunk_size):
                     args = (
-                        xx[:, pos : pos + self.chunk_size],
-                        dd[:, pos : pos + self.chunk_size],
-                        bb[:, pos : pos + self.chunk_size],
-                        cc[:, pos : pos + self.chunk_size],
+                        xx[:, pos : pos + chunk_size],
+                        dd[:, pos : pos + chunk_size],
+                        bb[:, pos : pos + chunk_size],
+                        cc[:, pos : pos + chunk_size],
                         a,
                         self.skip,
-                        rho[:, pos : pos + self.chunk_size],
+                        rho[:, pos : pos + chunk_size],
                         state,
                     )
-                    if self.training and torch.is_grad_enabled():
+                    if (
+                        self.training
+                        and torch.is_grad_enabled()
+                        and os.environ.get("MORPHMAMBA_CHECKPOINT", "on") != "off"
+                    ):
                         yy, state = checkpoint(selective_chunk, *args, use_reentrant=False)
                     else:
                         yy, state = selective_chunk(*args)

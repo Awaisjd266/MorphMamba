@@ -1,10 +1,13 @@
 """AdamW/AMP/accumulation training with epoch-boundary deterministic resume."""
 
+import hashlib
 import json
 import logging
 import math
+import os
 import time
 from dataclasses import asdict, dataclass
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -78,6 +81,9 @@ def train(
     resume: Path | None = None,
     overfit: bool = False,
     dry_run: bool = False,
+    stop_after_epoch: int | None = None,
+    deadline_utc: str | None = None,
+    early_stop_overfit: bool = False,
 ) -> dict:
     audit = audit_manifest(manifest)
     if device.startswith("cuda") and not torch.cuda.is_available():
@@ -87,7 +93,7 @@ def train(
     ):
         raise ValueError("Requested AMP is unsupported on this device; use --amp off")
     seed_everything(seed)
-    torch.set_num_threads(4)
+    torch.set_num_threads(int(os.environ.get("MORPHMAMBA_THREADS", "4")))
     model = MorphMamba(model_config).to(device)
     report = {
         **model.metadata(),
@@ -97,6 +103,19 @@ def train(
         "manifest_sha256": audit["manifest_sha256"],
         "device": device,
         "dry_run": dry_run,
+        "source_commit": commit_sha(),
+        "source_tree_sha256": hashlib.sha256(
+            b"".join(
+                str(path.relative_to(Path(__file__).resolve().parents[1])).encode() + path.read_bytes()
+                for path in sorted(Path(__file__).resolve().parents[1].rglob("*.py"))
+            )
+        ).hexdigest(),
+        "execution": {
+            "scan_backend": os.environ.get("MORPHMAMBA_SCAN_BACKEND", "reference"),
+            "activation_checkpointing": os.environ.get("MORPHMAMBA_CHECKPOINT", "on"),
+            "cpu_threads": torch.get_num_threads(),
+            "deadline_utc": deadline_utc,
+        },
     }
     if dry_run:
         return report
@@ -142,8 +161,10 @@ def train(
         generator.set_state(snapshot["sampler_rng"])
         epoch_start, step = snapshot["epoch"], snapshot["step"]
         best, threshold = snapshot["best_f1"], snapshot["threshold"]
-        if epoch_start >= config.epochs:
-            return json.loads((output / "summary.json").read_text())
+        if epoch_start >= config.epochs and (output / "summary.json").exists():
+            existing_summary = json.loads((output / "summary.json").read_text())
+            if existing_summary.get("completed_epochs") == config.epochs:
+                return existing_summary
     loader = DataLoader(
         training_data,
         batch_size=config.microbatch,
@@ -155,11 +176,23 @@ def train(
     history_path = output / "epochs.jsonl"
     initial_loss, final_loss, final_train_f1 = None, None, 0.0
     if epoch_start and history_path.exists():
-        with history_path.open(encoding="utf-8") as history:
-            first_record = next((line for line in history if line.strip()), None)
-        if first_record:
-            initial_loss = float(json.loads(first_record)["loss"])
-    for epoch in range(epoch_start, config.epochs):
+        records = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        # A hard stop may occur after logging an epoch but before its atomic
+        # checkpoint replacement. Discard such uncommitted log records.
+        committed = [record for record in records if record["epoch"] <= epoch_start]
+        if len(committed) != len(records):
+            temporary_history = history_path.with_suffix(".pending.jsonl")
+            temporary_history.write_text("".join(json.dumps(record) + "\n" for record in committed), encoding="utf-8")
+            temporary_history.replace(history_path)
+        if committed:
+            initial_loss = float(committed[0]["loss"])
+            final_loss = float(committed[-1]["loss"])
+            final_train_f1 = float(committed[-1]["train_micro"]["f1"])
+    deadline = datetime.fromisoformat(deadline_utc).timestamp() if deadline_utc else float("inf")
+    completed_epochs = epoch_start
+    gate_passed = False
+    epoch_limit = min(config.epochs, stop_after_epoch) if stop_after_epoch is not None else config.epochs
+    for epoch in range(epoch_start, epoch_limit):
         start = time.perf_counter()
         if device.startswith("cuda"):
             torch.cuda.reset_peak_memory_stats()
@@ -171,6 +204,17 @@ def train(
         accumulation = config.effective_batch // config.microbatch
         eta = float(np.clip(((epoch + 1) - 20) / 30, 0, 1))
         for index, batch in enumerate(loader):
+            if time.time() >= deadline:
+                report.update(
+                    status="time_budget_paused",
+                    completed_epochs=completed_epochs,
+                    incomplete_epoch=epoch + 1,
+                    incomplete_epoch_batches=index,
+                    note="Only the last complete epoch is resumable; incomplete epoch is not counted as coverage.",
+                )
+                save_json(output / "summary.json", report)
+                save_json(output / "progress.json", report)
+                return report
             save_json(
                 output / "progress.json",
                 {
@@ -267,6 +311,7 @@ def train(
             "threshold": threshold,
             "elapsed_seconds": time.perf_counter() - start,
             "peak_gpu_bytes": torch.cuda.max_memory_allocated() if device.startswith("cuda") else 0,
+            "training_images_seen": samples,
         }
         with history_path.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, allow_nan=False) + "\n")
@@ -289,8 +334,10 @@ def train(
             "dataset": dataset,
             "seed": seed,
             "manifest_sha256": sha256(manifest),
-            "source_commit": commit_sha(),
+            "source_commit": report["source_commit"],
+            "source_tree_sha256": report["source_tree_sha256"],
             "status": "SMOKE ONLY" if overfit else "trained; evaluate held-out data separately",
+            "execution": report["execution"],
         }
         temp = output / "latest.pending.pt"
         torch.save(snapshot, temp)
@@ -311,11 +358,31 @@ def train(
                 "device": device,
             },
         )
+        completed_epochs = epoch + 1
+        gate_passed = bool(
+            overfit
+            and initial_loss
+            and final_loss < 0.6 * initial_loss
+            and final_train_f1 >= 0.8
+            and all(count > 0 for count in positive_counts)
+        )
+        if overfit and early_stop_overfit and gate_passed:
+            break
+    gate_passed = bool(
+        overfit
+        and initial_loss
+        and final_loss is not None
+        and final_loss < 0.6 * initial_loss
+        and final_train_f1 >= 0.8
+        and all(count > 0 for count in positive_counts)
+    )
     report.update(
         {
-            "completed_epochs": config.epochs,
+            "completed_epochs": completed_epochs,
             "best_validation_f1": best if not overfit else None,
-            "status": "overfit_fixture" if overfit else "training_completed",
+            "status": "overfit_fixture"
+            if overfit
+            else ("training_completed" if completed_epochs == config.epochs else "epoch_budget_paused"),
         }
     )
     if overfit:
@@ -324,25 +391,21 @@ def train(
                 "initial_loss": initial_loss,
                 "final_loss": final_loss,
                 "train_f1": final_train_f1,
-                "passed": bool(
-                    initial_loss
-                    and final_loss is not None
-                    and final_loss < 0.6 * initial_loss
-                    and final_train_f1 >= 0.8
-                    and all(count > 0 for count in positive_counts)
-                ),
+                "passed": gate_passed,
+                "early_stop_overfit": early_stop_overfit,
                 "criterion": "each crop contains crack pixels; final joint loss <60% of initial and training micro F1 >=0.8 at threshold 0.5",
                 "gate_scope": "subset/crop/model configuration in this report; not a full-width overfit claim",
             }
         )
-        save_json(gate, report)
+        if gate_passed or completed_epochs == config.epochs:
+            save_json(gate, report)
     save_json(output / "summary.json", report)
     save_json(
         output / "progress.json",
         {
-            "stage": "completed",
+            "stage": "completed" if completed_epochs == config.epochs or gate_passed else "epoch_budget_paused",
             "dataset": dataset,
-            "completed_epochs": config.epochs,
+            "completed_epochs": completed_epochs,
             "target_epochs": config.epochs,
             "overfit": overfit,
             "overfit_passed": report.get("passed"),

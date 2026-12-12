@@ -63,7 +63,18 @@ class Sweep:
         self.ois: list[float] = []
 
     def update(self, probability: np.ndarray, truth: np.ndarray) -> None:
-        current = np.stack([confusion(probability >= t, truth) for t in self.thresholds])
+        probability, truth = np.asarray(probability), np.asarray(truth, bool)
+        if probability.shape != truth.shape:
+            raise ValueError("Probability/truth dimensions differ")
+        # Each pixel contributes to all thresholds <= its value. Histogram once
+        # instead of allocating 101 image-sized boolean comparisons.
+        bins = np.searchsorted(self.thresholds, probability, side="right")
+        bins = np.where(np.isnan(probability), 0, bins)
+        positive = np.bincount(bins[truth].ravel(), minlength=102)
+        negative = np.bincount(bins[~truth].ravel(), minlength=102)
+        tp: np.ndarray = np.cumsum(positive[::-1], dtype=np.int64)[::-1][1:]
+        fp: np.ndarray = np.cumsum(negative[::-1], dtype=np.int64)[::-1][1:]
+        current = np.stack((tp, fp, truth.sum() - tp, (~truth).sum() - fp), axis=1)
         self.counts += current
         self.ois.append(max(count_metrics(c)["f1"] for c in current))
 

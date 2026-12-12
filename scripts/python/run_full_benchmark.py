@@ -122,9 +122,10 @@ def run_stage(stage: dict, state: dict, dataset: str, seed: int) -> None:
     if summary:
         if stage["stage"] == "full_width_overfit" and not summary.get("passed"):
             raise RuntimeError(f"The full-width overfit check did not pass: {output}")
-        if stage["stage"] != "held_out_test" and (
-            summary.get("model_config") != EXPECTED_MODEL or summary.get("completed_epochs") != expected_epochs
-        ):
+        valid_epochs = summary.get("completed_epochs") == expected_epochs
+        if stage["stage"] == "full_width_overfit" and summary.get("early_stop_overfit") and summary.get("passed"):
+            valid_epochs = 0 < summary.get("completed_epochs", 0) <= expected_epochs
+        if stage["stage"] != "held_out_test" and (summary.get("model_config") != EXPECTED_MODEL or not valid_epochs):
             raise RuntimeError("Existing summary does not match the requested full experiment")
         state["stages"].append(
             {

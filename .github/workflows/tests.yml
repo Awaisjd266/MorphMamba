@@ -13,6 +13,7 @@ jobs:
       - run: python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -r requirements.txt
       - run: python -m pip install --no-deps -e .
+      - run: python -m pip install numba==0.68.1
       - run: python -m ruff check morphmamba app scripts/python tests run_app.py
       - run: python -m mypy morphmamba
       - run: python -m pytest -q --junitxml=reports/verification/ci_pytest.xml

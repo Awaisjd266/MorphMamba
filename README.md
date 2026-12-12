@@ -205,7 +205,7 @@ Do not load checkpoints from untrusted sources. The app offers local project che
 
 ## Verification and reproducibility
 
-The recorded suite has **35 passing tests**, covering scan permutations on rectangles, independent line initial states, exact ZOH sequential/parallel outputs and gradients at eta 0/1 on CPU/CUDA, bounds/contraction fixtures, empty/point/line/arc/loop/T/Y/X geometry, all six model variants, complete-loss backward, checkpoint round trips, deterministic interrupted/resumed training, annotation polarity/ambiguity/leakage, nonempty overfit crops, original-resolution tiling, dashboard navigation and video decoding/encoding.
+The recorded suite has **49 passing tests**, covering scan permutations on rectangles, independent line initial states, exact ZOH sequential/parallel outputs and gradients at eta 0/1 on CPU/CUDA, bounds/contraction fixtures, empty/point/line/arc/loop/T/Y/X geometry, all six model variants, complete-loss backward, checkpoint round trips, deterministic interrupted/resumed training, annotation polarity/ambiguity/leakage, nonempty overfit crops, original-resolution tiling, dashboard navigation and video decoding/encoding.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q --junitxml=reports/verification/pytest.xml
@@ -219,7 +219,17 @@ The recorded suite has **35 passing tests**, covering scan permutations on recta
 
 FP32 scan tolerances are forward `rtol=3e-5, atol=3e-6`, gradient `rtol=5e-4, atol=3e-5`. Full-width 512×512 complete-loss backward reports are in [reports/verification](reports/verification). Gradient-connected parameter counts are measured separately from total registered counts. Numerical verification uses a synthetic geometry fixture and is labeled as such.
 
-`requirements-lock.txt` records exact dependencies. Seeds are fixed; cuDNN benchmark is off. Deterministic algorithms use `warn_only=True` because CUDA scatter-add and interpolation may remain nondeterministic. GPU reproducibility across drivers/hardware is not guaranteed. CPU epoch-resume equality is tested. No Triton/fused kernel or compiler acceleration is advertised.
+`requirements-lock.txt` records exact dependencies. Seeds are fixed; cuDNN benchmark is off. Deterministic algorithms use `warn_only=True` because CUDA scatter-add and interpolation may remain nondeterministic. GPU reproducibility across drivers/hardware is not guaranteed. CPU epoch-resume equality is tested within an execution backend. Changing the scan backend preserves the recurrence within FP32 tolerances but does not promise a bitwise identical optimization trajectory.
+
+### Optional CPU acceleration and bounded runs
+
+Install `pip install -e ".[cpu]"` for the optional Numba CPU scan. Set `MORPHMAMBA_SCAN_BACKEND=numba` to use the compiled sequential scan and analytic first-order adjoint; the default remains the portable Torch scan. It uses FP32 with fast-math disabled and preserves the exact ZOH equations, independent lines, all eight directions, state size, model parameters and checkpoint keys. Higher-order derivatives are unsupported by this optional backend. On a 64-GB machine, `MORPHMAMBA_CHECKPOINT=off` avoids activation recomputation while using more RAM. Unsupported CPU dtype/device combinations fail explicitly.
+
+On this workstation a full 7,618,069-parameter model with a real CFD 512×512 crop took 32.53 seconds for reference forward/backward versus 11.74 seconds for the compiled scan without recomputation (4 CPU threads, FP32; about 2.77×). These are individual step measurements, not a full-training throughput guarantee. Loss and input/parameter-gradient parity tests cover eta 0/1, chunk carry and all eight directions. Alternative fused-discretization and channels-last experiments were rejected and are not used. See `reports/training/cpu_scan_profile.json` for the measured attempts.
+
+For a new bounded run, use `scripts/powershell/09_run_three_hours.ps1 -Hours 3`; it refuses a duplicate live supervisor. `scripts/python/run_three_hour_training.py` consumes the absolute deadline in `reports/training/three_hour_budget.json`. It rotates ten-epoch diagnostic chunks through all three datasets, stopping a diagnostic as soon as its unchanged loss/F1 criteria pass, then rotates full-data training by complete epochs. `--stop-after-epoch` pauses without changing the 150-epoch scheduler. `--deadline-utc` pauses between batches; an independent watchdog terminates the registered process tree at the hard deadline. Only completed epochs are resumable; a partially visited epoch is explicitly incomplete. Preserve checkpoints and use `--resume` to continue later. The bounded run may finish before benchmark training or evaluation, and cannot promise three completed test comparisons in three hours.
+
+All local code, datasets, logs, weights and results are saved beneath `C:\Users\Javed\Desktop\12-12-2026\MorphMamba`. Live progress is `reports/training/full_benchmark_status.json`; checkpoints and all loss components are in each dataset's `checkpoints/*/*/epochs.jsonl`. Full-data test results remain pending until a trained checkpoint has been evaluated on the entire held-out manifest. Diagnostic crop scores are never substituted for those results.
 
 ## Results and limitations
 

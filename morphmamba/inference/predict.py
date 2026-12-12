@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 import time
 from pathlib import Path
 
@@ -20,6 +21,7 @@ def load_checkpoint(path: Path, device: str = "cpu") -> tuple[MorphMamba, dict]:
     model = MorphMamba(ModelConfig(**snapshot["model_config"]))
     model.load_state_dict(snapshot["model"])
     model.to(device).eval()
+    torch.set_num_threads(int(os.environ.get("MORPHMAMBA_THREADS", "4")))
     return model, {k: snapshot[k] for k in ("epoch", "dataset", "seed", "threshold", "status") if k in snapshot}
 
 

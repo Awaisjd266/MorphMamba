@@ -1,4 +1,4 @@
-# Tested Windows Python 3.12 CUDA 11.8 environment; use official torch index.
+# Tested Windows Python 3.12 CUDA 11.8 environment; install source separately.
 altair==6.4.0
 anyio==4.16.0
 ast_serialize==0.13.1
@@ -25,12 +25,13 @@ iniconfig==2.3.1
 itsdangerous==2.2.0
 Jinja2==3.1.6
 joblib==1.6.0
-jsonschema-specifications==2025.9.1
 jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
 kiwisolver==1.5.1
 lazy-loader==0.6
 librt==0.17.0
 license-expression==30.4.4
+llvmlite==0.50.0
 markdown-it-py==4.3.0
 MarkupSafe==3.0.3
 matplotlib==3.11.2
@@ -41,6 +42,7 @@ mypy==2.4.1
 mypy_extensions==1.2.0
 narwhals==2.31.0
 networkx==3.7
+numba==0.68.1
 numpy==2.5.5
 opencv-python-headless==5.1.0.95
 packageurl-python==0.17.6
@@ -49,7 +51,6 @@ pandas==3.1.2
 pathspec==1.1.1
 pillow==13.0.0
 pip-requirements-parser==32.0.1
-pip==26.3.1
 pip_api==0.0.35
 pip_audit==2.10.1
 platformdirs==4.14.10
