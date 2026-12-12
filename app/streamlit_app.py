@@ -374,8 +374,16 @@ def results() -> None:
         st.subheader("Same test images, MorphMamba last")
         group = st.selectbox(
             "Comparison figure",
-            ["enhanced_overlays", "available_models", "published_baselines", "ablations", "all_models"],
+            [
+                "original_color",
+                "enhanced_overlays",
+                "available_models",
+                "published_baselines",
+                "ablations",
+                "all_models",
+            ],
             format_func=lambda value: {
+                "original_color": "Detections on original photos",
                 "enhanced_overlays": "Enhanced overlays",
                 "available_models": "Available models",
                 "published_baselines": "Baselines and MorphMamba",
@@ -388,8 +396,9 @@ def results() -> None:
         )
         for dataset in ("CRACK500", "DeepCrack537", "CFD"):
             directory = ROOT / f"results/qualitative/model_comparisons/{dataset}"
-            if group == "enhanced_overlays":
-                previews = sorted(p for p in directory.glob("enhanced_case_*.png") if not p.stem.endswith(".pending"))
+            if group in ("original_color", "enhanced_overlays"):
+                prefix = "original_color" if group == "original_color" else "enhanced"
+                previews = sorted(p for p in directory.glob(f"{prefix}_case_*.png") if not p.stem.endswith(".pending"))
             else:
                 preview = directory / f"{group}_comparison.png"
                 previews = [preview] if preview.exists() else []

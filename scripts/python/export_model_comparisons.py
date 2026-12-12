@@ -16,7 +16,7 @@ from filelock import FileLock
 from PIL import Image
 
 from morphmamba.datasets.data import load_manifest, sha256
-from morphmamba.inference.predict import load_checkpoint, predict_image
+from morphmamba.inference.predict import load_checkpoint, overlay_image, predict_image
 from morphmamba.models.baselines import BASELINE_IDS, DISPLAY_NAMES
 from morphmamba.utils.reproducibility import save_json
 
@@ -66,14 +66,14 @@ def error_overlay(image, truth, prediction):
     """Blend the saved binary mask categories onto the original test image."""
     if image.shape[:2] != truth.shape or truth.shape != prediction.shape:
         raise ValueError("Input, label, and prediction must share pixel coordinates")
-    display = (image.astype(np.float32) * 0.74).astype(np.uint8)
+    display = image.copy()
     regions = (prediction & truth, prediction & ~truth, ~prediction & truth)
     for region, color in zip(regions, ERROR_COLORS.values(), strict=True):
         display[region] = (0.2 * display[region] + 0.8 * np.asarray(color)).astype(np.uint8)
     return display
 
 
-def render_enhanced(directory, dataset, cases):
+def render_enhanced(directory, dataset, cases, *, detections_only=False):
     sources = {}
     case_ids = [case["original_id"] for case in cases]
     image_hashes = [case["image_sha256"] for case in cases]
@@ -90,7 +90,8 @@ def render_enhanced(directory, dataset, cases):
     for index, case in enumerate(cases, start=1):
         case_dir = directory / f"case_{index:02d}"
         with Image.open(case_dir / "input.png") as input_file:
-            original = np.asarray(input_file.convert("RGB"))
+            original_photo = input_file.convert("RGB")
+            original = np.asarray(original_photo)
         with Image.open(case_dir / "ground_truth.png") as mask_file:
             truth = np.asarray(mask_file) != 0
         aspect = original.shape[0] / original.shape[1]
@@ -113,7 +114,13 @@ def render_enhanced(directory, dataset, cases):
                 mask_path = directory / model_id / f"case_{index:02d}_mask.png"
                 with Image.open(mask_path) as mask_file:
                     prediction = np.asarray(mask_file) != 0
-                ax.imshow(error_overlay(original, truth, prediction), interpolation="nearest")
+                if detections_only:
+                    if prediction.shape != original.shape[:2]:
+                        raise ValueError("Predicted cracks must align with the original image")
+                    display = overlay_image(original_photo, prediction)
+                else:
+                    display = error_overlay(original, truth, prediction)
+                ax.imshow(display, interpolation="nearest")
                 meta = sources[model_id]
                 ax.text(
                     0,
@@ -124,6 +131,18 @@ def render_enhanced(directory, dataset, cases):
                     fontsize=9,
                     color="#354e62",
                 )
+                if detections_only:
+                    ax.text(
+                        1,
+                        0.025,
+                        f"{np.mean(prediction):.1%} marked as crack",
+                        transform=ax.transAxes,
+                        va="bottom",
+                        ha="right",
+                        fontsize=8,
+                        color="#14263b",
+                        bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "none", "pad": 3},
+                    )
             else:
                 # Match the real panel aspect ratio without displaying a substitute mask.
                 ax.set_box_aspect(aspect)
@@ -154,15 +173,21 @@ def render_enhanced(directory, dataset, cases):
             va="top",
         )
         fig.text(0.026, 1 - 0.64 / height, status, fontsize=10, color="#425668", va="top")
+        legend = (
+            [Patch(facecolor="#ff2828", alpha=0.45, label="Model-detected crack pixels")]
+            if detections_only
+            else [Patch(facecolor=np.asarray(color) / 255, label=label) for label, color in ERROR_COLORS.items()]
+        )
         fig.legend(
-            handles=[Patch(facecolor=np.asarray(color) / 255, label=label) for label, color in ERROR_COLORS.items()],
+            handles=legend,
             loc="lower left",
             bbox_to_anchor=(0.02, 0.28 / height),
             ncol=3,
             frameon=False,
             fontsize=10,
         )
-        target = directory / f"enhanced_case_{index:02d}.png"
+        prefix = "original_color" if detections_only else "enhanced"
+        target = directory / f"{prefix}_case_{index:02d}.png"
         temporary = target.with_suffix(".pending.png")
         fig.savefig(temporary, dpi=180)
         plt.close(fig)
@@ -258,6 +283,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--model", choices=ORDER)
     mode.add_argument("--render-enhanced", action="store_true", help="Render color overlays from saved masks")
+    mode.add_argument("--render-original", action="store_true", help="Highlight detections on original-color photos")
     parser.add_argument("--dataset", choices=("CFD", "DeepCrack537", "CRACK500"), required=True)
     parser.add_argument("--threads", type=int, default=1)
     args = parser.parse_args()
@@ -273,8 +299,8 @@ def main():
     directory = ROOT / f"results/qualitative/model_comparisons/{args.dataset}"
     directory.mkdir(parents=True, exist_ok=True)
     with FileLock(str(directory / ".export.lock")):
-        if args.render_enhanced:
-            render_enhanced(directory, args.dataset, cases)
+        if args.render_enhanced or args.render_original:
+            render_enhanced(directory, args.dataset, cases, detections_only=args.render_original)
         else:
             export(args.model, args.dataset, directory, rows, cases)
 
@@ -339,9 +365,13 @@ def export(model_id, dataset, directory, rows, cases):
     save_json(meta_path, previous)
     render(dataset, cases)
     if model_id in BASELINE_ORDER and (
-        changed or summary["completed_epochs"] == 150 or not (directory / "enhanced_case_01.png").exists()
+        changed
+        or summary["completed_epochs"] == 150
+        or not (directory / "enhanced_case_01.png").exists()
+        or not (directory / "original_color_case_01.png").exists()
     ):
         render_enhanced(directory, dataset, cases)
+        render_enhanced(directory, dataset, cases, detections_only=True)
     print(json.dumps(previous), flush=True)
 
 
