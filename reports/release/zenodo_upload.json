@@ -1,5 +1,5 @@
 {
-  "status": "DRAFT_UPLOADED_VERIFIED",
+  "status": "PUBLISHED_VERIFIED",
   "id": 25106213,
   "draft_url": "https://zenodo.org/uploads/25106213",
   "filename": "morphmamba-code-v0.1.0.zip",
@@ -12,17 +12,23 @@
     "100% upload persisted after reload",
     "Remote MD5 matches local archive",
     "Displayed size consistent with local 607993 bytes",
-    "Metadata saved and persisted after reload"
+    "Metadata saved and persisted after reload",
+    "Public record visibly marked Published December 12, 2026, version 0.1.0",
+    "Public record DOI badge confirmed 10.5281/zenodo.25106213",
+    "Public archive still shows matching MD5 49c9f3c4f0df525b162335aff3362495"
   ],
   "resource_type": "Software",
   "author": "Muhammad Awais",
   "version": "0.1.0",
   "license": "MIT",
-  "published": false,
-  "doi": null,
+  "published": true,
+  "doi": "10.5281/zenodo.25106213",
   "utc": "2026-12-11T21:28:06.265412+00:00",
   "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
   "transport": "authenticated browser file chooser",
-  "publication": "Not performed; requires explicit review under the supplied execution specification",
-  "download_verification": "Browser download event timed out; remote content verified using displayed matching MD5, not a downloaded second copy"
+  "publication": "Published after the user explicitly requested publication in this chat",
+  "download_verification": "Browser download event timed out; remote content verified using displayed matching MD5, not a downloaded second copy",
+  "publication_url": "https://zenodo.org/records/25106213",
+  "published_date": "2026-12-12",
+  "publication_verified_utc": "2026-12-12T07:28:41.570302+00:00"
 }

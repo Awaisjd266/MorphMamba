@@ -6,7 +6,7 @@ MorphMamba combines a convolutional branch for local crack structure with eight 
 
 This repository contains the Python/PyTorch model, geometry supervision, resumable training, full-image tiled inference, evaluation, a local Streamlit workbench and numerical regression tests. It was authored from the supplied concise methodology and execution specification. The referenced `morphmamba_research.zip` was not supplied; no unseen reference implementation has been audited.
 
-**Performance status:** full-size numerical backward checks and reduced real-data overfit checks are software evidence. Full 150-epoch benchmark experiments, independent seeds, cross-domain scores and state-of-the-art claims are **NOT RUN**. No validated pavement-assessment checkpoint is bundled. Manuscript publication status and a paper DOI were not provided. The [Zenodo software draft](https://zenodo.org/uploads/25106213) is uploaded and checksum-verified; publication has not occurred.
+**Performance status:** full-size numerical backward checks and reduced real-data overfit checks are software evidence. Full 150-epoch benchmark experiments, independent seeds, cross-domain scores and state-of-the-art claims are **NOT RUN**. No validated pavement-assessment checkpoint is bundled. Manuscript publication status and a paper DOI were not provided. The [Zenodo software release](https://zenodo.org/records/25106213) is published as version 0.1.0 with DOI [10.5281/zenodo.25106213](https://doi.org/10.5281/zenodo.25106213).
 
 ## Contents
 
@@ -230,19 +230,20 @@ Troubleshooting: use the project Python rather than another system interpreter; 
 
 Software is MIT licensed; dependency/dataset terms remain separate. A code-only archive includes owned source, tests, configs, manifests, documentation and aggregate verification evidence. It excludes environments, credentials, raw/processed data, private manuscript inputs, model weights and videos. Release checksums and the software/dependency manifest are under `release/manifests/`.
 
-GitHub changes are submitted on `codex/morphmamba-research-app` with a draft PR, preserving a reviewable history. No automatic merge or release publication occurs. Zenodo upload is a **draft**; publication requires user review. No DOI is invented or cited. The authenticated helper reads a local `ZENODO_TOKEN` environment variable without logging it and verifies remote filename, size and MD5. Official workflow: [Zenodo developer documentation](https://developers.zenodo.org/).
+GitHub changes are submitted on `codex/morphmamba-research-app` with a draft PR, preserving a reviewable history. No automatic merge occurs. The reviewed Zenodo software record was published on explicit user instruction on December 12, 2026: DOI [10.5281/zenodo.25106213](https://doi.org/10.5281/zenodo.25106213), [final publication](https://zenodo.org/records/25106213). The archive remains the exact source snapshot identified in its manifest; subsequent citation/status updates do not change the published archive. The authenticated helper reads a local `ZENODO_TOKEN` environment variable without logging it and verifies remote filename, size and MD5. Official workflow: [Zenodo developer documentation](https://developers.zenodo.org/).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\powershell\07_zenodo_draft.ps1
 ```
 
-If authentication is missing, it writes READY_TO_UPLOAD with the archive SHA-256. This is preparation, not an upload. See `reports/release/zenodo_upload.json` for actual status. Cite [CITATION.cff](CITATION.cff); ORCID, affiliation and funding were not supplied.
+If authentication is missing, it writes READY_TO_UPLOAD with the archive SHA-256. This is preparation, not an upload. The current published record is [10.5281/zenodo.25106213](https://doi.org/10.5281/zenodo.25106213). See `reports/release/zenodo_upload.json` for actual status. Cite [CITATION.cff](CITATION.cff); ORCID, affiliation and funding were not supplied.
 
 ```bibtex
 @software{awais2026morphmamba,
   author = {Awais, Muhammad},
   title = {MorphMamba: Morphology-Guided Convolutional and Selective State Space Modeling for Pavement Crack Segmentation},
   version = {0.1.0},
+  doi = {10.5281/zenodo.25106213},
   year = {2026},
   url = {https://github.com/Awaisjd266/MorphMamba}
 }
