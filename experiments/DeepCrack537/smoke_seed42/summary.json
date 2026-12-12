@@ -1,0 +1,53 @@
+{
+  "model_config": {
+    "channels": [
+      8,
+      16,
+      24,
+      32
+    ],
+    "depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "state_dim": 2,
+    "variant": "full"
+  },
+  "total_parameters": 729785,
+  "trainable_parameters": 729785,
+  "train_config": {
+    "epochs": 120,
+    "patch_size": 64,
+    "effective_batch": 2,
+    "microbatch": 1,
+    "lr": 0.003,
+    "weight_decay": 0.0001,
+    "warmup": 1,
+    "workers": 0,
+    "amp": "off"
+  },
+  "dataset": "DeepCrack537",
+  "seed": 42,
+  "manifest_sha256": "a4f0ed13a34cd690c8e5d4b22c4f6a08dd5b28df33c966e9f90cea0ef60d6750",
+  "device": "cpu",
+  "dry_run": false,
+  "foreground_pixels_per_fixture": [
+    660,
+    760
+  ],
+  "fixture_original_ids": [
+    "11111",
+    "11113"
+  ],
+  "completed_epochs": 120,
+  "best_validation_f1": null,
+  "status": "overfit_fixture",
+  "initial_loss": 3.6402361392974854,
+  "final_loss": 0.607919842004776,
+  "train_f1": 0.9655172413793104,
+  "passed": true,
+  "criterion": "each crop contains crack pixels; final joint loss <60% of initial and training micro F1 >=0.8 at threshold 0.5",
+  "gate_scope": "subset/crop/model configuration in this report; not a full-width overfit claim"
+}

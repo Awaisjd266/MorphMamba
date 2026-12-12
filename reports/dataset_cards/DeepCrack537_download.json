@@ -1,0 +1,11 @@
+{
+  "dataset": "DeepCrack537",
+  "source": "https://github.com/yhlleo/DeepCrack",
+  "download": "https://raw.githubusercontent.com/yhlleo/DeepCrack/master/dataset/DeepCrack.zip",
+  "accessed_utc": "2026-12-11T20:44:00.459464+00:00",
+  "repository_revision_observed": "8202a60701068645c883ed68b95fd3f30914d90c",
+  "archive_sha256": "ec3fc2bee3b71c2cc3c74739cbc51c97b77f78193d08ce3dda0e16d7d41bf585",
+  "archive_size": 67708808,
+  "files": 1075,
+  "redistribution": "EXCLUDED; review original research terms before other uses"
+}

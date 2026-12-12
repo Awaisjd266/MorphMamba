@@ -1,0 +1,52 @@
+{
+  "variants": [
+    {
+      "variant": "cnn",
+      "total_parameters": 4742880,
+      "gradient_connected_parameters": 4742880,
+      "same_widths_depths_state_directions": true,
+      "equal_parameter_budget": false,
+      "fixture": "64x64 logits backward; morphology shared decoder present in every variant"
+    },
+    {
+      "variant": "ssm",
+      "total_parameters": 5469186,
+      "gradient_connected_parameters": 5469186,
+      "same_widths_depths_state_directions": true,
+      "equal_parameter_budget": false,
+      "fixture": "64x64 logits backward; morphology shared decoder present in every variant"
+    },
+    {
+      "variant": "plain",
+      "total_parameters": 7603488,
+      "gradient_connected_parameters": 7603488,
+      "same_widths_depths_state_directions": true,
+      "equal_parameter_budget": false,
+      "fixture": "64x64 logits backward; morphology shared decoder present in every variant"
+    },
+    {
+      "variant": "generic",
+      "total_parameters": 7607078,
+      "gradient_connected_parameters": 7607078,
+      "same_widths_depths_state_directions": true,
+      "equal_parameter_budget": false,
+      "fixture": "64x64 logits backward; morphology shared decoder present in every variant"
+    },
+    {
+      "variant": "morph",
+      "total_parameters": 7605280,
+      "gradient_connected_parameters": 7605280,
+      "same_widths_depths_state_directions": true,
+      "equal_parameter_budget": false,
+      "fixture": "64x64 logits backward; morphology shared decoder present in every variant"
+    },
+    {
+      "variant": "full",
+      "total_parameters": 7618069,
+      "gradient_connected_parameters": 7618069,
+      "same_widths_depths_state_directions": true,
+      "equal_parameter_budget": false,
+      "fixture": "64x64 logits backward; morphology shared decoder present in every variant"
+    }
+  ]
+}

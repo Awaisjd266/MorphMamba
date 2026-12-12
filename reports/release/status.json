@@ -1,0 +1,147 @@
+{
+  "utc": "2026-12-11T21:17:41.709653+00:00",
+  "done": [
+    "Seven-component implementation",
+    "35 tests",
+    "CPU/CUDA full 512 complete-loss backward",
+    "Dataset acquisition/audits",
+    "Three real foreground subset overfit runs",
+    "Local app UI and video smoke",
+    "Lint/type/source security checks",
+    "Windows 02_verify.ps1 executed successfully",
+    "Implementation branch uploaded; draft PR #1 created",
+    "First GitHub CI run passed",
+    "Code-only archive checksums verified",
+    "Zenodo software draft uploaded; persisted remote MD5 verified",
+    "Zenodo software record published on explicit user instruction; DOI verified"
+  ],
+  "failed": [],
+  "blocked": {},
+  "not_started": [
+    "Full-width overfit checks",
+    "150-epoch benchmark runs",
+    "Seeds 123/2026",
+    "Held-out benchmark/cross-domain evaluation",
+    "Official NMS scoring",
+    "Fused acceleration and GFLOPs"
+  ],
+  "datasets": {
+    "CRACK500": {
+      "counts": {
+        "CRACK500/test": 200,
+        "CRACK500/train": 242,
+        "CRACK500/val": 49
+      },
+      "manifest_sha256": "86f37333a4825b21d0275901a46b764e145cd32aa9a90b3cc825fc38f2b20214",
+      "completed_full_benchmark_epochs": 0,
+      "full_benchmark_metrics": null,
+      "completed_reduced_overfit_epochs": 120,
+      "foreground_pixels_per_fixture": [
+        834,
+        1848
+      ],
+      "overfit_passed": true,
+      "training_micro_f1": 0.9975786924939467,
+      "checkpoint": "experiments/CRACK500/smoke_seed42/best.pt"
+    },
+    "DeepCrack537": {
+      "counts": {
+        "DeepCrack537/test": 237,
+        "DeepCrack537/train": 164,
+        "DeepCrack537/val": 29
+      },
+      "manifest_sha256": "a4f0ed13a34cd690c8e5d4b22c4f6a08dd5b28df33c966e9f90cea0ef60d6750",
+      "completed_full_benchmark_epochs": 0,
+      "full_benchmark_metrics": null,
+      "completed_reduced_overfit_epochs": 120,
+      "foreground_pixels_per_fixture": [
+        660,
+        760
+      ],
+      "overfit_passed": true,
+      "training_micro_f1": 0.9655172413793104,
+      "checkpoint": "experiments/DeepCrack537/smoke_seed42/best.pt"
+    },
+    "CFD": {
+      "counts": {
+        "CFD/test": 46,
+        "CFD/train": 57,
+        "CFD/val": 14
+      },
+      "manifest_sha256": "8f9dd2b3b69efd5f19a916f419e6906748ebf17d863933aa3e0d033b08dfe684",
+      "completed_full_benchmark_epochs": 0,
+      "full_benchmark_metrics": null,
+      "completed_reduced_overfit_epochs": 120,
+      "foreground_pixels_per_fixture": [
+        291,
+        273
+      ],
+      "overfit_passed": true,
+      "training_micro_f1": 0.9734982332155477,
+      "checkpoint": "experiments/CFD/smoke_seed42/best.pt"
+    }
+  },
+  "device": "Quadro P620, 4GB; CPU available",
+  "app_url": "http://127.0.0.1:8502",
+  "doi": "10.5281/zenodo.25106213",
+  "archive": {
+    "status": "ARCHIVE_VERIFIED",
+    "archive": "morphmamba-code-v0.1.0.zip",
+    "bytes": 607993,
+    "sha256": "beb151bfa651e13ce0e6dad40c7322eb15bf4d5dd71bdafcaa81d44dffe79234",
+    "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
+    "owned_files": 115,
+    "datasets_included": false,
+    "weights_included": false
+  },
+  "github": {
+    "remote": "https://github.com/Awaisjd266/MorphMamba.git",
+    "branch": "codex/morphmamba-research-app",
+    "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
+    "pull_request": "https://github.com/Awaisjd266/MorphMamba/pull/1",
+    "draft": true,
+    "pushed_utc": "2026-12-11T21:22:50.340009+00:00",
+    "verified_by": "successful git push plus GitHub PR and workflow API",
+    "initial_ci": {
+      "run_id": 48877840377,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "latest_commit_ci": "see GitHub Actions; wrapper correction also verified locally"
+  },
+  "zenodo": {
+    "status": "PUBLISHED_VERIFIED",
+    "id": 25106213,
+    "draft_url": "https://zenodo.org/uploads/25106213",
+    "filename": "morphmamba-code-v0.1.0.zip",
+    "local_bytes": 607993,
+    "remote_size_displayed": "607.99 KB",
+    "md5": "49c9f3c4f0df525b162335aff3362495",
+    "sha256": "beb151bfa651e13ce0e6dad40c7322eb15bf4d5dd71bdafcaa81d44dffe79234",
+    "verification": [
+      "Filename confirmed on Zenodo",
+      "100% upload persisted after reload",
+      "Remote MD5 matches local archive",
+      "Displayed size consistent with local 607993 bytes",
+      "Metadata saved and persisted after reload",
+      "Public record visibly marked Published December 12, 2026, version 0.1.0",
+      "Public record DOI badge confirmed 10.5281/zenodo.25106213",
+      "Public archive still shows matching MD5 49c9f3c4f0df525b162335aff3362495"
+    ],
+    "resource_type": "Software",
+    "author": "Muhammad Awais",
+    "version": "0.1.0",
+    "license": "MIT",
+    "published": true,
+    "doi": "10.5281/zenodo.25106213",
+    "utc": "2026-12-11T21:28:06.265412+00:00",
+    "source_commit": "772bc19d2114722f22f673732e0e29eff705b6fe",
+    "transport": "authenticated browser file chooser",
+    "publication": "Published after the user explicitly requested publication in this chat",
+    "download_verification": "Browser download event timed out; remote content verified using displayed matching MD5, not a downloaded second copy",
+    "publication_url": "https://zenodo.org/records/25106213",
+    "published_date": "2026-12-12",
+    "publication_verified_utc": "2026-12-12T07:28:41.570302+00:00"
+  },
+  "publication_url": "https://zenodo.org/records/25106213"
+}
