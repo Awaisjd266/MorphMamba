@@ -89,9 +89,22 @@ def render(dataset, cases):
                 meta_path = model_dir / "prediction_source.json"
                 if meta_path.exists():
                     meta = json.loads(meta_path.read_text())
-                    axes[row, col].imshow(
-                        Image.open(model_dir / f"case_{row + 1:02d}_mask.png"), cmap="gray", vmin=0, vmax=255
-                    )
+                    with Image.open(model_dir / f"case_{row + 1:02d}_mask.png") as mask_file:
+                        mask = np.array(mask_file)
+                    axes[row, col].imshow(mask, cmap="gray", vmin=0, vmax=255)
+                    positive = np.count_nonzero(mask) / mask.size
+                    if positive >= 0.999 or positive == 0:
+                        axes[row, col].text(
+                            0.5,
+                            0.04,
+                            f"{positive:.2%} predicted crack",
+                            transform=axes[row, col].transAxes,
+                            ha="center",
+                            va="bottom",
+                            fontsize=8,
+                            color="#202020",
+                            bbox={"facecolor": "#f4f4f4", "edgecolor": "#aaa", "alpha": 0.92},
+                        )
                     label = f"{names[model_id]}\ntrain {meta['completed_training_epochs']}/150; best {meta['checkpoint_epoch']}"
                     complete = complete and meta["completed_training_epochs"] >= 150
                 else:
@@ -105,13 +118,14 @@ def render(dataset, cases):
                 ax.set_xticks([])
                 ax.set_yticks([])
                 for spine in ax.spines.values():
-                    spine.set_visible(False)
+                    spine.set_color("#a1a1a1")
+                    spine.set_linewidth(0.6)
         status = "150-EPOCH TRAINING COMPLETE" if complete else "PROVISIONAL — TRAINING INCOMPLETE"
         fig.suptitle(f"{dataset}: same held-out images | {status} | MorphMamba last", fontsize=13, y=1 - 0.05 / height)
         fig.text(
             0.5,
             0.22 / height,
-            "Original-resolution inference, 512-pixel tiles; thresholds selected on validation only. Selected examples, not aggregate test accuracy.",
+            "White marks crack pixels. Masks use validation-selected thresholds. Each row shows the same held-out image for every model.",
             ha="center",
             fontsize=10,
         )
