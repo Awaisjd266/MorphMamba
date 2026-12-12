@@ -233,6 +233,8 @@ All local code, datasets, logs, weights and results are saved beneath `C:\Users\
 
 ## Results and limitations
 
+For real qualitative previews from the current full-size checkpoints, run `python scripts/python/export_full_model_previews.py --samples 2 --threads 2`. It snapshots each dataset's latest checkpoint, takes the first held-out manifest images without selecting by prediction quality, and processes their complete original resolution with 512-pixel tiles. Input, ground truth, predicted mask, probability and color-coded errors remain local under `results/qualitative/full_model_previews/`. The figures identify the checkpoint epoch and diagnostic/full-data phase. These selected images are not a completed test benchmark. Missing baseline and variant predictions are recorded as unavailable; no substitute or fabricated outputs are drawn.
+
 | Experiment | Epochs / metrics status |
 |---|---|
 | Full 150-epoch per-dataset runs | NOT RUN |
