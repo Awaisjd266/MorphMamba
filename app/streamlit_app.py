@@ -66,7 +66,7 @@ def model_controls():
     st.caption(f"Checkpoint status: {metadata.get('status', 'unverified')} · epoch {metadata.get('epoch', 'unknown')}")
     if metadata.get("status") == "SMOKE ONLY":
         st.warning(
-            "This reduced checkpoint was trained on two crops for a software test. It is not suitable for pavement assessment."
+            "This checkpoint was trained on two crops for a software test. It is not suitable for pavement assessment."
         )
     threshold = st.slider("Crack probability threshold", 0.0, 1.0, float(metadata.get("threshold", 0.5)), 0.01)
     tile = st.selectbox("Tile size (pixels)", [64, 128, 256, 512], index=3)
@@ -230,6 +230,37 @@ def datasets() -> None:
 
 def experiments() -> None:
     st.title("Training & experiment monitor")
+    full_run = json_file(ROOT / "reports/training/full_benchmark_status.json")
+    if full_run:
+        st.subheader("Full MorphMamba benchmark workflow")
+        st.write(f"Status: {full_run.get('status')} · 7,618,069 parameters · 512×512 · FP32")
+        active = full_run.get("active")
+        if active:
+            progress = json_file(ROOT / active["output"] / "progress.json")
+            st.write(f"Dataset: {active['dataset']} · Stage: {active['stage'].replace('_', ' ')}")
+            left, right = st.columns(2)
+            left.metric(
+                "Completed epochs in this stage",
+                progress.get("completed_epochs", 0),
+                help=f"Target: {progress.get('target_epochs', 'preparing')}",
+            )
+            right.metric(
+                "Completed batches in current epoch",
+                progress.get("completed_batches", 0),
+                help=f"Batches per epoch: {progress.get('batches_per_epoch', 'preparing')}",
+            )
+            st.caption(
+                "The subset overfit check precedes full-data training. Test metrics appear after full training and evaluation."
+            )
+            st.json(progress)
+            log_path = ROOT / active["log"]
+            if log_path.exists():
+                st.code(log_path.read_text(encoding="utf-8", errors="replace")[-5000:])
+        if full_run.get("errors"):
+            st.error("A workflow stage failed; review its saved error and log before resuming.")
+            st.json(full_run["errors"])
+        st.button("Refresh full workflow status")
+        st.divider()
     st.caption(
         "Training runs locally. Full runs require a passing real-data subset overfit check. Keep this session open to supervise launched jobs."
     )
@@ -301,9 +332,13 @@ def experiments() -> None:
 
 def results() -> None:
     st.title("Results hub")
+    pending = ROOT / "results/tables/full_morphmamba_test_comparison.csv"
+    if pending.exists():
+        st.subheader("Full MorphMamba: held-out test results")
+        st.dataframe(pd.read_csv(pending), hide_index=True)
     paths = sorted((ROOT / "results").rglob("metrics.json"))
     if not paths:
-        st.info("Benchmark evaluation: NOT RUN. No held-out performance figures are available.")
+        st.info("No completed held-out evaluation report is available yet. See Experiments for the running workflow.")
         return
     summaries = []
     for path in paths:

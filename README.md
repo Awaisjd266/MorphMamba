@@ -137,6 +137,18 @@ Splitting occurs before augmentation/cropping. Training preserves pixel scale, p
 
 ## Training and resume
 
+The full-width, seed-42 workflow can be launched as a supervised background process:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\powershell\08_run_full_benchmark.ps1
+```
+
+It runs CFD, DeepCrack537 and CRACK500 in sequence. For each dataset it first runs a 120-epoch, two-example **full-width 512×512** overfit check with an explicit diagnostic configuration, then (only if that check passes) starts the separate 150-epoch full-training-manifest run using the defaults below. A fresh model is used for full-data training. The best validation checkpoint is subsequently evaluated on the held-out test set using its validation-selected threshold. Reduced checkpoints are not reused or relabeled.
+
+Actual running state is saved in `reports/training/full_benchmark_status.json`, and each training directory has batch/epoch `progress.json` plus resumable checkpoints. The local application's **Experiments** page displays this state. Completed test metrics populate `results/tables/full_morphmamba_test_comparison.csv`; pending cells remain empty. Background execution requires the computer to remain on and awake. Training resumes at completed epoch boundaries after a restart. Incomplete evaluation exports are archived before evaluation restarts. The launcher avoids starting a second supervisor when one is already running.
+
+This is a long-running compute workflow. Starting the queue or passing its subset check does not establish completion of full-data training or test-set accuracy.
+
 Defaults: 512×512 patches, widths `[64,128,256,512]`, depths `[1,2,2,2]`, state dimension 16, AdamW `lr=1e-4`, weight decay `1e-4`, 150 epochs, five-epoch warmup/cosine decay, effective batch 8 with microbatch 1, FP32, clip norm 1. Guidance `eta=clip((epoch-20)/30,0,1)` uses one-based completed epoch numbers. Inference uses eta=1.
 
 The joint objective is `seg + .3*morph + .5*boundary + .3*skeleton + .3*topology`. Segmentation terms use BCE plus image-averaged soft Dice; regression uses pooled validity weights; orientation uses reliability-weighted cosine loss; junctions use focal BCE. Ten-iteration soft skeletonization supports clDice, averaged over nonempty ground-truth images. Empty target batches contribute zero topology loss; segmentation still penalizes false positives. Soft clDice does not guarantee exact connectivity.

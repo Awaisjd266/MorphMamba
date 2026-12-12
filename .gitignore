@@ -42,6 +42,8 @@ logs/**
 reports/environment.json
 reports/audits/input_inventory.json
 reports/verification/cfd_label_inspection.png
+reports/training/full_benchmark_status.*
+reports/training/full_benchmark_plan.json
 build/
 dist/
 *.egg-info/
