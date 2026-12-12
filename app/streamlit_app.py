@@ -374,17 +374,29 @@ def results() -> None:
         st.subheader("Same test images, MorphMamba last")
         group = st.selectbox(
             "Comparison figure",
-            ["available_models", "published_baselines", "ablations", "all_models"],
-            format_func=lambda value: value.replace("_", " ").title(),
+            ["enhanced_overlays", "available_models", "published_baselines", "ablations", "all_models"],
+            format_func=lambda value: {
+                "enhanced_overlays": "Enhanced overlays",
+                "available_models": "Available models",
+                "published_baselines": "Baselines and MorphMamba",
+                "ablations": "Ablations",
+                "all_models": "All models",
+            }[value],
         )
         st.caption(
             "Figures identify completed training epochs. Pending columns have no predictions. Interim figures are not completed benchmark results."
         )
         for dataset in ("CRACK500", "DeepCrack537", "CFD"):
-            preview = ROOT / f"results/qualitative/model_comparisons/{dataset}/{group}_comparison.png"
+            directory = ROOT / f"results/qualitative/model_comparisons/{dataset}"
+            if group == "enhanced_overlays":
+                previews = sorted(p for p in directory.glob("enhanced_case_*.png") if not p.stem.endswith(".pending"))
+            else:
+                preview = directory / f"{group}_comparison.png"
+                previews = [preview] if preview.exists() else []
             with st.expander(dataset, expanded=True):
-                if preview.exists():
-                    st.image(str(preview))
+                if previews:
+                    for preview in previews:
+                        st.image(str(preview))
                 else:
                     st.info(f"{dataset}: waiting for a complete full-data epoch and its prediction export.")
     pending = ROOT / "results/tables/full_morphmamba_test_comparison.csv"

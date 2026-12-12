@@ -22,10 +22,17 @@ from morphmamba.utils.reproducibility import save_json
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 
 ROOT = Path(__file__).resolve().parents[2]
 VARIANTS = ("cnn", "ssm", "plain", "generic", "morph")
 ORDER = (*BASELINE_IDS, *VARIANTS, "full")
+BASELINE_ORDER = (*BASELINE_IDS, "full")
+ERROR_COLORS = {
+    "Correct crack": (78, 213, 218),
+    "False positive": (255, 155, 46),
+    "Missed crack": (239, 108, 176),
+}
 
 
 def training_output(model_id, dataset):
@@ -55,13 +62,120 @@ def resolve_cases(rows, cases, dataset):
     return matches
 
 
+def error_overlay(image, truth, prediction):
+    """Blend the saved binary mask categories onto the original test image."""
+    if image.shape[:2] != truth.shape or truth.shape != prediction.shape:
+        raise ValueError("Input, label, and prediction must share pixel coordinates")
+    display = (image.astype(np.float32) * 0.74).astype(np.uint8)
+    regions = (prediction & truth, prediction & ~truth, ~prediction & truth)
+    for region, color in zip(regions, ERROR_COLORS.values(), strict=True):
+        display[region] = (0.2 * display[region] + 0.8 * np.asarray(color)).astype(np.uint8)
+    return display
+
+
+def render_enhanced(directory, dataset, cases):
+    sources = {}
+    case_ids = [case["original_id"] for case in cases]
+    image_hashes = [case["image_sha256"] for case in cases]
+    for model_id in BASELINE_ORDER:
+        path = directory / model_id / "prediction_source.json"
+        if path.is_file():
+            source = json.loads(path.read_text(encoding="utf-8"))
+            if source["case_ids"] != case_ids or source.get("case_image_sha256", image_hashes) != image_hashes:
+                raise ValueError(f"Saved {model_id} predictions do not match the fixed {dataset} test images")
+            sources[model_id] = source
+    complete = all(sources.get(key, {}).get("completed_training_epochs", 0) >= 150 for key in BASELINE_ORDER)
+    status = "All 150-epoch runs complete" if complete else "Interim predictions · training in progress"
+    names = {**DISPLAY_NAMES, "secrackseg": "SECrackSeg (reimplementation)", "full": "Full MorphMamba"}
+    for index, case in enumerate(cases, start=1):
+        case_dir = directory / f"case_{index:02d}"
+        with Image.open(case_dir / "input.png") as input_file:
+            original = np.asarray(input_file.convert("RGB"))
+        with Image.open(case_dir / "ground_truth.png") as mask_file:
+            truth = np.asarray(mask_file) != 0
+        aspect = original.shape[0] / original.shape[1]
+        height = max(6.2, 4.3 * aspect + 2.3)
+        fig, axes = plt.subplots(2, 5, figsize=(15.5, height), facecolor="#f3f7fa")
+        fig.subplots_adjust(
+            left=0.026, right=0.974, bottom=0.9 / height, top=1 - 1.18 / height, hspace=0.34, wspace=0.075
+        )
+        axes[0, 0].imshow(original)
+        axes[0, 0].set_title("Original image", fontsize=12, loc="left", pad=10)
+        axes[1, 0].imshow(truth, cmap="gray", vmin=0, vmax=1, interpolation="nearest")
+        axes[1, 0].set_title("Ground truth", fontsize=12, loc="left", pad=10)
+        for position, model_id in enumerate(BASELINE_ORDER):
+            row, col = divmod(position, 4)
+            ax = axes[row, col + 1]
+            ax.set_title(
+                names[model_id], loc="left", fontsize=11, pad=10, color="#14624d" if model_id == "full" else "#14263b"
+            )
+            if model_id in sources:
+                mask_path = directory / model_id / f"case_{index:02d}_mask.png"
+                with Image.open(mask_path) as mask_file:
+                    prediction = np.asarray(mask_file) != 0
+                ax.imshow(error_overlay(original, truth, prediction), interpolation="nearest")
+                meta = sources[model_id]
+                ax.text(
+                    0,
+                    -0.035,
+                    f"Trained {meta['completed_training_epochs']}/150 · checkpoint {meta['checkpoint_epoch']}",
+                    transform=ax.transAxes,
+                    va="top",
+                    fontsize=9,
+                    color="#354e62",
+                )
+            else:
+                # Match the real panel aspect ratio without displaying a substitute mask.
+                ax.set_box_aspect(aspect)
+                ax.set_facecolor("#e7edf2")
+                ax.text(
+                    0.5,
+                    0.5,
+                    "Prediction pending",
+                    transform=ax.transAxes,
+                    ha="center",
+                    va="center",
+                    fontsize=10,
+                    color="#425668",
+                )
+        for ax in axes.flat:
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for edge in ax.spines.values():
+                edge.set_color("#cad5df")
+                edge.set_linewidth(0.75)
+        fig.text(
+            0.026,
+            1 - 0.27 / height,
+            f"{dataset}  ·  {case.get('image_name', case['original_id'])}",
+            fontsize=19,
+            weight="bold",
+            color="#14263b",
+            va="top",
+        )
+        fig.text(0.026, 1 - 0.64 / height, status, fontsize=10, color="#425668", va="top")
+        fig.legend(
+            handles=[Patch(facecolor=np.asarray(color) / 255, label=label) for label, color in ERROR_COLORS.items()],
+            loc="lower left",
+            bbox_to_anchor=(0.02, 0.28 / height),
+            ncol=3,
+            frameon=False,
+            fontsize=10,
+        )
+        target = directory / f"enhanced_case_{index:02d}.png"
+        temporary = target.with_suffix(".pending.png")
+        fig.savefig(temporary, dpi=180)
+        plt.close(fig)
+        temporary.replace(target)
+
+
 def render(dataset, cases):
     directory = ROOT / f"results/qualitative/model_comparisons/{dataset}"
     names = {**DISPLAY_NAMES, **{key: f"MorphMamba {key}" for key in VARIANTS}, "full": "Full MorphMamba (ours)"}
     available = [name for name in ORDER if name == "full" or (directory / name / "prediction_source.json").exists()]
     groups = {
         "all_models": list(ORDER),
-        "published_baselines": [*BASELINE_IDS, "full"],
+        "published_baselines": BASELINE_ORDER,
         "ablations": [*VARIANTS, "full"],
         "available_models": available,
     }
@@ -141,7 +255,9 @@ def render(dataset, cases):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", choices=ORDER, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--model", choices=ORDER)
+    mode.add_argument("--render-enhanced", action="store_true", help="Render color overlays from saved masks")
     parser.add_argument("--dataset", choices=("CFD", "DeepCrack537", "CRACK500"), required=True)
     parser.add_argument("--threads", type=int, default=1)
     args = parser.parse_args()
@@ -157,7 +273,10 @@ def main():
     directory = ROOT / f"results/qualitative/model_comparisons/{args.dataset}"
     directory.mkdir(parents=True, exist_ok=True)
     with FileLock(str(directory / ".export.lock")):
-        export(args.model, args.dataset, directory, rows, cases)
+        if args.render_enhanced:
+            render_enhanced(directory, args.dataset, cases)
+        else:
+            export(args.model, args.dataset, directory, rows, cases)
 
 
 def export(model_id, dataset, directory, rows, cases):
@@ -182,7 +301,11 @@ def export(model_id, dataset, directory, rows, cases):
     meta_path = model_dir / "prediction_source.json"
     previous = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     case_hashes = [case["image_sha256"] for case in cases]
-    if previous.get("checkpoint_sha256") != digest or previous.get("case_image_sha256") not in (None, case_hashes):
+    changed = previous.get("checkpoint_sha256") != digest or previous.get("case_image_sha256") not in (
+        None,
+        case_hashes,
+    )
+    if changed:
         snapshot = ROOT / f".cache/comparison_snapshots/full_data/{model_id}_{dataset}.pt"
         snapshot.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(checkpoint, snapshot)
@@ -215,6 +338,10 @@ def export(model_id, dataset, directory, rows, cases):
     previous["case_image_names"] = [case["image_name"] for case in cases]
     save_json(meta_path, previous)
     render(dataset, cases)
+    if model_id in BASELINE_ORDER and (
+        changed or summary["completed_epochs"] == 150 or not (directory / "enhanced_case_01.png").exists()
+    ):
+        render_enhanced(directory, dataset, cases)
     print(json.dumps(previous), flush=True)
 
 

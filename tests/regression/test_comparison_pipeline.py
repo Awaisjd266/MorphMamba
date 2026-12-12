@@ -37,6 +37,19 @@ def test_comparison_case_resolves_duplicate_group_ids(tmp_path):
         exporter.resolve_cases(rows, [case], "DeepCrack537")
 
 
+def test_error_overlay_distinguishes_the_four_pixel_categories():
+    from scripts.python.export_model_comparisons import error_overlay
+
+    original = np.zeros((2, 2, 3), dtype=np.uint8)
+    label = np.array([[True, False], [True, False]])
+    prediction = np.array([[True, True], [False, False]])
+    overlay = error_overlay(original, label, prediction)
+    np.testing.assert_array_equal(overlay, [[[62, 170, 174], [204, 124, 36]], [[191, 86, 140], [0, 0, 0]]])
+    assert not original.any()
+    with pytest.raises(ValueError, match="share pixel coordinates"):
+        error_overlay(original, label, prediction[:, :1])
+
+
 def test_cached_audit_invalidates_changed_annotation(tmp_path):
     manifest = make_manifest(tmp_path)
     cache = tmp_path / "audit_cache"
